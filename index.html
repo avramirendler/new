@@ -91,7 +91,10 @@
 
     input[type="email"],
     input[type="password"],
-    input[type="number"] {
+    input[type="number"],
+    input[type="text"],
+    input[type="tel"],
+    input[type="search"] {
       width: 100%;
       min-height: 44px;
       padding: 10px 12px;
@@ -250,18 +253,6 @@
       border-bottom: 0;
     }
 
-    .points-control {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .points-control button {
-      min-width: 34px;
-      min-height: 34px;
-      padding: 0;
-    }
-
     .points-value {
       min-width: 36px;
       text-align: center;
@@ -269,56 +260,66 @@
       font-weight: 700;
     }
 
-    .row-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .row-actions button {
-      min-height: 34px;
+    .inline-edit-button {
+      min-height: 30px;
+      margin-top: 6px;
       padding: 0 8px;
       font-size: 10px;
     }
 
-    dialog {
-      width: min(520px, calc(100vw - 32px));
-      border: 3px double var(--ink);
-      border-radius: 2px;
-      background: #fbf9f4;
-      color: var(--ink);
+    .inline-points-editor {
+      display: flex;
+      align-items: end;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
     }
 
-    dialog::backdrop {
-      background: rgb(23 23 23 / 55%);
+    .inline-points-editor label {
+      display: grid;
+      gap: 4px;
+      font-size: 11px;
     }
 
-    dialog form {
-      margin-top: 18px;
-    }
-
-    dialog input {
-      width: 100%;
-      min-height: 42px;
-      padding: 9px 12px;
+    .inline-points-editor input {
+      width: 100px;
+      min-height: 34px;
+      padding: 6px;
       border: 1px solid var(--rule);
       border-radius: 2px;
       font: inherit;
     }
 
-    .dialog-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
+    .inline-points-editor button {
+      min-height: 34px;
+      padding: 0 8px;
+      font-size: 10px;
     }
 
-    .dialog-actions button {
-      min-height: 42px;
+    .dashboard-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .button-link {
+      display: grid;
+      min-height: 46px;
       padding: 0 14px;
-      font-size: 12px;
+      place-items: center;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      text-transform: uppercase;
     }
 
-    .danger {
-      background: #7a2018;
+    .button-link:hover {
+      background: var(--accent);
     }
 
     .invalid-password {
@@ -385,24 +386,11 @@
             <input name="remember" type="checkbox">
             Remember me
           </label>
-          <a href="/forgot-password">Forgot password?</a>
+          <a href="forgot-password.html">Forgot password?</a>
         </div>
 
         <button type="submit">Sign in</button>
       </form>
-    </section>
-
-    <section id="balance-lookup" aria-labelledby="balance-lookup-heading">
-      <h2 id="balance-lookup-heading">Check your points</h2>
-      <p class="intro">Enter your member ID number to look up your balance.</p>
-      <form id="lookup-form">
-        <label for="lookup-id">
-          Member ID number
-          <input id="lookup-id" type="number" min="1" step="1" required>
-        </label>
-        <button type="submit">Find my balance</button>
-      </form>
-      <p id="lookup-result" role="status" aria-live="polite" hidden></p>
     </section>
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
@@ -418,9 +406,8 @@
       <div class="roster-toolbar">
         <label for="roster-search">
           Search participants
-          <input id="roster-search" type="search" placeholder="Name, address, or phone">
+          <input id="roster-search" type="search" placeholder="Name or phone">
         </label>
-        <button id="add-member" class="small-button" type="button">Add person</button>
       </div>
 
       <div class="roster-wrap">
@@ -429,44 +416,20 @@
             <tr>
               <th>Member ID</th>
               <th>Name</th>
-              <th>Address</th>
               <th>Phone</th>
               <th>Points</th>
-              <th>Manage</th>
             </tr>
           </thead>
           <tbody id="roster-body"></tbody>
         </table>
       </div>
+
+      <div class="dashboard-actions">
+        <a class="button-link" href="balance.html">Check a balance</a>
+        <button id="logout" class="small-button" type="button">Log out</button>
+      </div>
     </section>
   </main>
-
-  <dialog id="member-dialog">
-    <form id="member-form">
-      <h2 id="member-dialog-title">Add participant</h2>
-      <input id="member-id" type="hidden">
-      <label>
-        Name
-        <input id="member-name" type="text" required>
-      </label>
-      <label>
-        Address
-        <input id="member-address" type="text" required>
-      </label>
-      <label>
-        Phone
-        <input id="member-phone" type="tel" required>
-      </label>
-      <label>
-        Points
-        <input id="member-points" type="number" value="0" min="0">
-      </label>
-      <div class="dialog-actions">
-        <button id="cancel-member" type="button">Cancel</button>
-        <button type="submit">Save</button>
-      </div>
-    </form>
-  </dialog>
 
   <div id="invalid-password" class="invalid-password" role="alertdialog" aria-live="assertive">
     Invalid password
@@ -476,9 +439,6 @@
     const validEmail = "avramirendler@gmail.com";
     const validPassword = "5458";
     const form = document.querySelector("#login-form");
-    const lookupForm = document.querySelector("#lookup-form");
-    const lookupIdInput = document.querySelector("#lookup-id");
-    const lookupResult = document.querySelector("#lookup-result");
     const main = document.querySelector("main");
     const loginSection = document.querySelector("#login-section");
     const dashboard = document.querySelector("#dashboard");
@@ -486,45 +446,66 @@
     const rosterBody = document.querySelector("#roster-body");
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
-    const memberDialog = document.querySelector("#member-dialog");
-    const memberForm = document.querySelector("#member-form");
-    const memberDialogTitle = document.querySelector("#member-dialog-title");
-    const memberId = document.querySelector("#member-id");
-    const memberName = document.querySelector("#member-name");
-    const memberAddress = document.querySelector("#member-address");
-    const memberPhone = document.querySelector("#member-phone");
-    const memberPoints = document.querySelector("#member-points");
-    let dialogTimer;
+    let invalidPasswordTimer;
 
     const defaultRoster = [
-      { id: 1, name: "Badouch, Moshe", address: "4 Stonewall Ct., Lakewood, NJ 08701", phone: "(732) 534-0236", points: 0 },
-      { id: 2, name: "Baumwolspiner, Hillel", address: "10 Merlot Court, Lakewood, NJ 08701", phone: "732-367-4106", points: 0 },
-      { id: 3, name: "Braun, Boruch Tzvi", address: "944 Bethel Church Road, Jackson, NJ 08527", phone: "(732) 792-3383", points: 0 },
-      { id: 4, name: "Bromberg, Eliezer", address: "1539 Newport Drive, Lakewood, NJ 08701", phone: "(732) 540-3357", points: 0 },
-      { id: 5, name: "Chesir, Binyamin Zev", address: "508 East 5th Street, Lakewood, NJ 08701", phone: "(732) 367-7485", points: 0 },
-      { id: 6, name: "Fakheri, Yehoshua", address: "314 Dewey Avenue, Lakewood, NJ 08701", phone: "(732) 367-0737", points: 0 },
-      { id: 7, name: "Garber, Avraham", address: "122 Grande Woodlands Way, Toms River, NJ 08755", phone: "(718) 619-7589", points: 0 },
-      { id: 8, name: "Goldman, Boruch Peretz", address: "19 Maplewood Terrace, Lakewood, NJ 08701", phone: "(732) 228-1507", points: 0 },
-      { id: 9, name: "Greenspan, Yitzchok", address: "156 Benjamin Street, Toms River, NJ 08755", phone: "(732) 370-6810", points: 0 },
-      { id: 10, name: "Kahanow, Yonah", address: "100 Rutgers Drive, Lakewood, NJ 08701", phone: "(718) 644-9037", points: 0 },
-      { id: 11, name: "Krieger, Baruch", address: "250 Martin Luther King Drive, Lakewood, NJ 08701", phone: "(732) 370-3204", points: 0 },
-      { id: 12, name: "Neuhaus, Ezra", address: "17 Kevin Ct, Jackson, NJ 08527", phone: "(732) 569-7031", points: 0 },
-      { id: 13, name: "Petegorsky, Yehuda Aryeh", address: "728 Marlin Ave, Lakewood, NJ 08701", phone: "(732) 367-4911", points: 0 },
-      { id: 14, name: "Rendler, Avrami", address: "1 Quincy Drive, Jackson, NJ 08527", phone: "(732) 276-6604", points: 0 },
-      { id: 15, name: "Ritterman, Nechemia Chaim", address: "6 Buckingham Drive, Jackson, NJ 08527", phone: "(732) 719-7304", points: 0 },
-      { id: 16, name: "Sachs, Yisroel", address: "263 Bent Hook Rd, Toms River, NJ 08755", phone: "(732) 276-5674", points: 0 },
-      { id: 17, name: "Schur, Yisroel", address: "1155 Mackenzie Ct, Lakewood, NJ 08701", phone: "(732) 364-4379", points: 0 },
-      { id: 18, name: "Tchiprout, Yair Yosef", address: "12 Mulberry Ct, Jackson, NJ 08527", phone: "(732) 363-6030", points: 0 }
+      { name: "Badouch, Moshe", phone: "(732) 534-0236", points: 0 },
+      { name: "Baumwolspiner, Hillel", phone: "732-367-4106", points: 0 },
+      { name: "Braun, Boruch Tzvi", phone: "(732) 792-3383", points: 0 },
+      { name: "Bromberg, Eliezer", phone: "(732) 540-3357", points: 0 },
+      { name: "Chesir, Binyamin Zev", phone: "(732) 367-7485", points: 0 },
+      { name: "Fakheri, Yehoshua", phone: "(732) 367-0737", points: 0 },
+      { name: "Garber, Avraham", phone: "(718) 619-7589", points: 0 },
+      { name: "Goldman, Boruch Peretz", phone: "(732) 228-1507", points: 0 },
+      { name: "Greenspan, Yitzchok", phone: "(732) 370-6810", points: 0 },
+      { name: "Kahanow, Yonah", phone: "(718) 644-9037", points: 0 },
+      { name: "Krieger, Baruch", phone: "(732) 370-3204", points: 0 },
+      { name: "Neuhaus, Ezra", phone: "(732) 569-7031", points: 0 },
+      { name: "Petegorsky, Yehuda Aryeh", phone: "(732) 367-4911", points: 0 },
+      { name: "Rendler, Avrami", phone: "(732) 276-6604", points: 0 },
+      { name: "Ritterman, Nechemia Chaim", phone: "(732) 719-7304", points: 0 },
+      { name: "Sachs, Yisroel", phone: "(732) 276-5674", points: 0 },
+      { name: "Schur, Yisroel", phone: "(732) 364-4379", points: 0 },
+      { name: "Tchiprout, Yair Yosef", phone: "(732) 363-6030", points: 0 }
     ];
 
     let roster = loadRoster();
+    saveRoster();
+
+    function generateMemberId(usedIds = new Set()) {
+      let id;
+      do {
+        id = 100000 + window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000;
+      } while (usedIds.has(id));
+      usedIds.add(id);
+      return id;
+    }
 
     function loadRoster() {
       try {
         const saved = JSON.parse(localStorage.getItem("avramiRoster"));
-        return Array.isArray(saved) ? saved : defaultRoster;
+        if (!Array.isArray(saved)) {
+          const usedIds = new Set();
+          return defaultRoster.map((person) => ({ ...person, id: generateMemberId(usedIds) }));
+        }
+
+        const migratingLegacyRoster = saved.some((person) => "address" in person);
+        const usedIds = new Set();
+        return saved.map((person) => {
+          const id = migratingLegacyRoster || usedIds.has(person.id)
+            ? generateMemberId(usedIds)
+            : person.id;
+          usedIds.add(id);
+          return {
+            id,
+            name: person.name,
+            phone: person.phone,
+            points: Math.max(0, Number(person.points) || 0)
+          };
+        });
       } catch {
-        return defaultRoster;
+        const usedIds = new Set();
+        return defaultRoster.map((person) => ({ ...person, id: generateMemberId(usedIds) }));
       }
     }
 
@@ -535,7 +516,7 @@
     function renderRoster() {
       const query = rosterSearch.value.trim().toLowerCase();
       const visibleRoster = roster.filter((person) =>
-        `${person.name} ${person.address} ${person.phone}`.toLowerCase().includes(query)
+        `${person.id} ${person.name} ${person.phone}`.toLowerCase().includes(query)
       );
 
       rosterBody.replaceChildren();
@@ -546,129 +527,82 @@
         numberCell.textContent = person.id;
 
         const nameCell = document.createElement("td");
-        nameCell.textContent = person.name;
+        const name = document.createElement("div");
+        name.textContent = person.name;
+        nameCell.append(name);
 
-        const addressCell = document.createElement("td");
-        addressCell.textContent = person.address;
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "inline-edit-button";
+        editButton.textContent = "Edit points";
+        editButton.setAttribute("aria-label", `Edit points for ${person.name}`);
+        editButton.addEventListener("click", () => openPointsEditor(person, editButton));
+        nameCell.append(editButton);
 
         const phoneCell = document.createElement("td");
         phoneCell.textContent = person.phone;
 
         const pointsCell = document.createElement("td");
-        const pointsControl = document.createElement("div");
-        pointsControl.className = "points-control";
-
-        const minusButton = document.createElement("button");
-        minusButton.type = "button";
-        minusButton.textContent = "-";
-        minusButton.setAttribute("aria-label", `Subtract one point from ${person.name}`);
-        minusButton.addEventListener("click", () => updatePoints(person.id, -1));
-
         const pointsValue = document.createElement("span");
         pointsValue.className = "points-value";
         pointsValue.textContent = person.points;
+        pointsCell.append(pointsValue);
 
-        const plusButton = document.createElement("button");
-        plusButton.type = "button";
-        plusButton.textContent = "+";
-        plusButton.setAttribute("aria-label", `Add one point to ${person.name}`);
-        plusButton.addEventListener("click", () => updatePoints(person.id, 1));
-
-        pointsControl.append(minusButton, pointsValue, plusButton);
-        pointsCell.append(pointsControl);
-
-        const actionsCell = document.createElement("td");
-        const rowActions = document.createElement("div");
-        rowActions.className = "row-actions";
-
-        const editButton = document.createElement("button");
-        editButton.type = "button";
-        editButton.textContent = "Edit";
-        editButton.addEventListener("click", () => openMemberDialog(person));
-
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "danger";
-        deleteButton.textContent = "Delete";
-        deleteButton.addEventListener("click", () => deleteMember(person));
-
-        rowActions.append(editButton, deleteButton);
-        actionsCell.append(rowActions);
-        row.append(numberCell, nameCell, addressCell, phoneCell, pointsCell, actionsCell);
+        row.append(numberCell, nameCell, phoneCell, pointsCell);
         rosterBody.append(row);
       });
 
       memberCount.textContent = roster.length;
     }
 
-    function updatePoints(id, change) {
-      const person = roster.find((member) => member.id === id);
-      if (!person) return;
-      person.points = Math.max(0, person.points + change);
-      saveRoster();
-      renderRoster();
+    function openPointsEditor(person, editButton) {
+      const pointsForm = document.createElement("form");
+      pointsForm.className = "inline-points-editor";
+
+      const pointsLabel = document.createElement("label");
+      pointsLabel.textContent = "Points";
+
+      const pointsInput = document.createElement("input");
+      pointsInput.type = "number";
+      pointsInput.min = "0";
+      pointsInput.step = "1";
+      pointsInput.required = true;
+      pointsInput.value = person.points;
+      pointsInput.setAttribute("aria-label", `Points for ${person.name}`);
+      pointsLabel.append(pointsInput);
+
+      const saveButton = document.createElement("button");
+      saveButton.type = "submit";
+      saveButton.textContent = "Save";
+
+      const cancelButton = document.createElement("button");
+      cancelButton.type = "button";
+      cancelButton.textContent = "Cancel";
+      cancelButton.addEventListener("click", () => {
+        pointsForm.replaceWith(editButton);
+      });
+
+      pointsForm.append(pointsLabel, saveButton, cancelButton);
+      editButton.replaceWith(pointsForm);
+      pointsInput.focus();
+
+      pointsForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const points = Number(pointsInput.value);
+        if (!Number.isSafeInteger(points) || points < 0) {
+          pointsInput.reportValidity();
+          return;
+        }
+
+        const member = roster.find((item) => item.id === person.id);
+        if (!member) return;
+        member.points = points;
+        saveRoster();
+        renderRoster();
+      });
     }
 
-    function openMemberDialog(person = null) {
-      memberDialogTitle.textContent = person ? "Edit participant" : "Add participant";
-      memberId.value = person ? person.id : "";
-      memberName.value = person ? person.name : "";
-      memberAddress.value = person ? person.address : "";
-      memberPhone.value = person ? person.phone : "";
-      memberPoints.value = person ? person.points : 0;
-      memberDialog.showModal();
-      memberName.focus();
-    }
-
-    function deleteMember(person) {
-      if (!window.confirm(`Delete ${person.name}?`)) return;
-      roster = roster.filter((member) => member.id !== person.id);
-      saveRoster();
-      renderRoster();
-    }
-
-    memberForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const id = memberId.value ? Number(memberId.value) : Math.max(0, ...roster.map((person) => person.id)) + 1;
-      const updatedPerson = {
-        id,
-        name: memberName.value.trim(),
-        address: memberAddress.value.trim(),
-        phone: memberPhone.value.trim(),
-        points: Math.max(0, Number(memberPoints.value) || 0)
-      };
-
-      const existingIndex = roster.findIndex((person) => person.id === id);
-      if (existingIndex >= 0) {
-        roster[existingIndex] = updatedPerson;
-      } else {
-        roster.push(updatedPerson);
-      }
-
-      saveRoster();
-      renderRoster();
-      memberDialog.close();
-    });
-
-    document.querySelector("#add-member").addEventListener("click", () => openMemberDialog());
-    document.querySelector("#cancel-member").addEventListener("click", () => memberDialog.close());
     rosterSearch.addEventListener("input", renderRoster);
-
-    lookupForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const id = Number(lookupIdInput.value);
-      const person = roster.find((member) => member.id === id);
-
-      lookupResult.textContent = person
-        ? `Your current balance is ${person.points} points.`
-        : "No member was found with that ID.";
-      lookupResult.hidden = false;
-    });
-
-    lookupIdInput.addEventListener("input", () => {
-      lookupResult.hidden = true;
-      lookupResult.textContent = "";
-    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -685,11 +619,19 @@
         return;
       }
 
-      window.clearTimeout(dialogTimer);
+      window.clearTimeout(invalidPasswordTimer);
       invalidPassword.classList.add("active");
-      dialogTimer = window.setTimeout(() => {
+      invalidPasswordTimer = window.setTimeout(() => {
         invalidPassword.classList.remove("active");
       }, 3000);
+    });
+
+    document.querySelector("#logout").addEventListener("click", () => {
+      dashboard.classList.remove("active");
+      loginSection.hidden = false;
+      main.classList.remove("dashboard-open");
+      form.reset();
+      form.elements.email.focus();
     });
   </script>
 </body>
