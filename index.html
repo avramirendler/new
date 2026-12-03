@@ -90,7 +90,8 @@
     }
 
     input[type="email"],
-    input[type="password"] {
+    input[type="password"],
+    input[type="number"] {
       width: 100%;
       min-height: 44px;
       padding: 10px 12px;
@@ -368,7 +369,7 @@
       <h2 id="login-heading">Admin sign in</h2>
       <p class="intro">Admin access only. Sign in to manage the points system.</p>
 
-      <form action="/login" method="post">
+      <form id="login-form" action="/login" method="post">
         <label for="email">
           Email address
           <input id="email" name="email" type="email" autocomplete="username" required>
@@ -389,6 +390,19 @@
 
         <button type="submit">Sign in</button>
       </form>
+    </section>
+
+    <section id="balance-lookup" aria-labelledby="balance-lookup-heading">
+      <h2 id="balance-lookup-heading">Check your points</h2>
+      <p class="intro">Enter your member ID number to look up your balance.</p>
+      <form id="lookup-form">
+        <label for="lookup-id">
+          Member ID number
+          <input id="lookup-id" type="number" min="1" step="1" required>
+        </label>
+        <button type="submit">Find my balance</button>
+      </form>
+      <p id="lookup-result" role="status" aria-live="polite" hidden></p>
     </section>
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
@@ -413,7 +427,7 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>Member ID</th>
               <th>Name</th>
               <th>Address</th>
               <th>Phone</th>
@@ -461,7 +475,10 @@
   <script>
     const validEmail = "avramirendler@gmail.com";
     const validPassword = "5458";
-    const form = document.querySelector("form");
+    const form = document.querySelector("#login-form");
+    const lookupForm = document.querySelector("#lookup-form");
+    const lookupIdInput = document.querySelector("#lookup-id");
+    const lookupResult = document.querySelector("#lookup-result");
     const main = document.querySelector("main");
     const loginSection = document.querySelector("#login-section");
     const dashboard = document.querySelector("#dashboard");
@@ -636,6 +653,22 @@
     document.querySelector("#add-member").addEventListener("click", () => openMemberDialog());
     document.querySelector("#cancel-member").addEventListener("click", () => memberDialog.close());
     rosterSearch.addEventListener("input", renderRoster);
+
+    lookupForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = Number(lookupIdInput.value);
+      const person = roster.find((member) => member.id === id);
+
+      lookupResult.textContent = person
+        ? `Your current balance is ${person.points} points.`
+        : "No member was found with that ID.";
+      lookupResult.hidden = false;
+    });
+
+    lookupIdInput.addEventListener("input", () => {
+      lookupResult.hidden = true;
+      lookupResult.textContent = "";
+    });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
