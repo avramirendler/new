@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Avrami</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --paper: #f5f1e8;
+      --rule: #8b877c;
+      --accent: #7a2018;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      place-items: center;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      width: min(100%, 440px);
+      padding: 32px;
+      border-top: 6px solid var(--ink);
+      border-bottom: 3px double var(--ink);
+      background: #fbf9f4;
+      box-shadow: 0 12px 36px rgb(23 23 23 / 8%);
+    }
+
+    main.dashboard-open {
+      width: min(100%, 1100px);
+    }
+
+    .masthead {
+      padding-bottom: 20px;
+      border-bottom: 3px double var(--ink);
+      text-align: center;
+    }
+
+    .edition {
+      margin: 0 0 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 12vw, 58px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+    }
+
+    h2 {
+      margin: 24px 0 6px;
+      font-size: 28px;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #4b4943;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input:focus-visible,
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent);
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #fff;
+      cursor: pointer;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      background: var(--accent);
+    }
+
+    .dashboard {
+      display: none;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .dashboard-card {
+      padding: 18px 12px;
+      border: 1px solid var(--rule);
+      background: #fff;
+      text-align: center;
+    }
+
+    .dashboard-card strong,
+    .dashboard-card span {
+      display: block;
+    }
+
+    .dashboard-card strong {
+      margin-top: 4px;
+      font-size: 28px;
+    }
+
+    .dashboard-card span {
+      margin-top: 6px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .roster-toolbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .roster-toolbar label {
+      flex: 1;
+    }
+
+    .roster-toolbar input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      font: inherit;
+    }
+
+    .small-button {
+      min-height: 42px;
+      padding: 0 14px;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .roster-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd8cc;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #eeeadf;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .points-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .points-control button {
+      min-width: 34px;
+      min-height: 34px;
+      padding: 0;
+    }
+
+    .points-value {
+      min-width: 36px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .row-actions button {
+      min-height: 34px;
+      padding: 0 8px;
+      font-size: 10px;
+    }
+
+    dialog {
+      width: min(520px, calc(100vw - 32px));
+      border: 3px double var(--ink);
+      border-radius: 2px;
+      background: #fbf9f4;
+      color: var(--ink);
+    }
+
+    dialog::backdrop {
+      background: rgb(23 23 23 / 55%);
+    }
+
+    dialog form {
+      margin-top: 18px;
+    }
+
+    dialog input {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      font: inherit;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .dialog-actions button {
+      min-height: 42px;
+      padding: 0 14px;
+      font-size: 12px;
+    }
+
+    .danger {
+      background: #7a2018;
+    }
+
+    .invalid-password {
+      position: fixed;
+      z-index: 10;
+      top: 24px;
+      left: 50%;
+      display: none;
+      min-width: min(320px, calc(100vw - 48px));
+      padding: 14px 18px;
+      transform: translateX(-50%);
+      border: 1px solid #7a2018;
+      background: #fff;
+      color: #7a2018;
+      box-shadow: 0 12px 36px rgb(23 23 23 / 18%);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .invalid-password.active {
+      display: block;
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 14px;
+      }
+
+      main {
+        padding: 24px 20px;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+
+    <section id="login-section" aria-labelledby="login-heading">
+      <h2 id="login-heading">Admin sign in</h2>
+      <p class="intro">Admin access only. Sign in to manage the points system.</p>
+
+      <form action="/login" method="post">
+        <label for="email">
+          Email address
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </label>
+
+        <label for="password">
+          Password
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+
+        <div class="options">
+          <label class="remember">
+            <input name="remember" type="checkbox">
+            Remember me
+          </label>
+          <a href="/forgot-password">Forgot password?</a>
+        </div>
+
+        <button type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">Points dashboard</h2>
+      <p class="intro">Welcome, Avrami administrator.</p>
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <strong id="member-count">18</strong>
+          <span>Members</span>
+        </div>
+      </div>
+
+      <div class="roster-toolbar">
+        <label for="roster-search">
+          Search participants
+          <input id="roster-search" type="search" placeholder="Name, address, or phone">
+        </label>
+        <button id="add-member" class="small-button" type="button">Add person</button>
+      </div>
+
+      <div class="roster-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Address</th>
+              <th>Phone</th>
+              <th>Points</th>
+              <th>Manage</th>
+            </tr>
+          </thead>
+          <tbody id="roster-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="member-dialog">
+    <form id="member-form">
+      <h2 id="member-dialog-title">Add participant</h2>
+      <input id="member-id" type="hidden">
+      <label>
+        Name
+        <input id="member-name" type="text" required>
+      </label>
+      <label>
+        Address
+        <input id="member-address" type="text" required>
+      </label>
+      <label>
+        Phone
+        <input id="member-phone" type="tel" required>
+      </label>
+      <label>
+        Points
+        <input id="member-points" type="number" value="0" min="0">
+      </label>
+      <div class="dialog-actions">
+        <button id="cancel-member" type="button">Cancel</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="invalid-password" class="invalid-password" role="alertdialog" aria-live="assertive">
+    Invalid password
+  </div>
+
+  <script>
+    const validEmail = "avramirendler@gmail.ccom";
+    const validPassword = "5458";
+    const form = document.querySelector("form");
+    const main = document.querySelector("main");
+    const loginSection = document.querySelector("#login-section");
+    const dashboard = document.querySelector("#dashboard");
+    const invalidPassword = document.querySelector("#invalid-password");
+    const rosterBody = document.querySelector("#roster-body");
+    const rosterSearch = document.querySelector("#roster-search");
+    const memberCount = document.querySelector("#member-count");
+    const memberDialog = document.querySelector("#member-dialog");
+    const memberForm = document.querySelector("#member-form");
+    const memberDialogTitle = document.querySelector("#member-dialog-title");
+    const memberId = document.querySelector("#member-id");
+    const memberName = document.querySelector("#member-name");
+    const memberAddress = document.querySelector("#member-address");
+    const memberPhone = document.querySelector("#member-phone");
+    const memberPoints = document.querySelector("#member-points");
+    let dialogTimer;
+
+    const defaultRoster = [
+      { id: 1, name: "Badouch, Moshe", address: "4 Stonewall Ct., Lakewood, NJ 08701", phone: "(732) 534-0236", points: 0 },
+      { id: 2, name: "Baumwolspiner, Hillel", address: "10 Merlot Court, Lakewood, NJ 08701", phone: "732-367-4106", points: 0 },
+      { id: 3, name: "Braun, Boruch Tzvi", address: "944 Bethel Church Road, Jackson, NJ 08527", phone: "(732) 792-3383", points: 0 },
+      { id: 4, name: "Bromberg, Eliezer", address: "1539 Newport Drive, Lakewood, NJ 08701", phone: "(732) 540-3357", points: 0 },
+      { id: 5, name: "Chesir, Binyamin Zev", address: "508 East 5th Street, Lakewood, NJ 08701", phone: "(732) 367-7485", points: 0 },
+      { id: 6, name: "Fakheri, Yehoshua", address: "314 Dewey Avenue, Lakewood, NJ 08701", phone: "(732) 367-0737", points: 0 },
+      { id: 7, name: "Garber, Avraham", address: "122 Grande Woodlands Way, Toms River, NJ 08755", phone: "(718) 619-7589", points: 0 },
+      { id: 8, name: "Goldman, Boruch Peretz", address: "19 Maplewood Terrace, Lakewood, NJ 08701", phone: "(732) 228-1507", points: 0 },
+      { id: 9, name: "Greenspan, Yitzchok", address: "156 Benjamin Street, Toms River, NJ 08755", phone: "(732) 370-6810", points: 0 },
+      { id: 10, name: "Kahanow, Yonah", address: "100 Rutgers Drive, Lakewood, NJ 08701", phone: "(718) 644-9037", points: 0 },
+      { id: 11, name: "Krieger, Baruch", address: "250 Martin Luther King Drive, Lakewood, NJ 08701", phone: "(732) 370-3204", points: 0 },
+      { id: 12, name: "Neuhaus, Ezra", address: "17 Kevin Ct, Jackson, NJ 08527", phone: "(732) 569-7031", points: 0 },
+      { id: 13, name: "Petegorsky, Yehuda Aryeh", address: "728 Marlin Ave, Lakewood, NJ 08701", phone: "(732) 367-4911", points: 0 },
+      { id: 14, name: "Rendler, Avrami", address: "1 Quincy Drive, Jackson, NJ 08527", phone: "(732) 276-6604", points: 0 },
+      { id: 15, name: "Ritterman, Nechemia Chaim", address: "6 Buckingham Drive, Jackson, NJ 08527", phone: "(732) 719-7304", points: 0 },
+      { id: 16, name: "Sachs, Yisroel", address: "263 Bent Hook Rd, Toms River, NJ 08755", phone: "(732) 276-5674", points: 0 },
+      { id: 17, name: "Schur, Yisroel", address: "1155 Mackenzie Ct, Lakewood, NJ 08701", phone: "(732) 364-4379", points: 0 },
+      { id: 18, name: "Tchiprout, Yair Yosef", address: "12 Mulberry Ct, Jackson, NJ 08527", phone: "(732) 363-6030", points: 0 }
+    ];
+
+    let roster = loadRoster();
+
+    function loadRoster() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("avramiRoster"));
+        return Array.isArray(saved) ? saved : defaultRoster;
+      } catch {
+        return defaultRoster;
+      }
+    }
+
+    function saveRoster() {
+      localStorage.setItem("avramiRoster", JSON.stringify(roster));
+    }
+
+    function renderRoster() {
+      const query = rosterSearch.value.trim().toLowerCase();
+      const visibleRoster = roster.filter((person) =>
+        `${person.name} ${person.address} ${person.phone}`.toLowerCase().includes(query)
+      );
+
+      rosterBody.replaceChildren();
+      visibleRoster.forEach((person) => {
+        const row = document.createElement("tr");
+
+        const numberCell = document.createElement("td");
+        numberCell.textContent = person.id;
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = person.name;
+
+        const addressCell = document.createElement("td");
+        addressCell.textContent = person.address;
+
+        const phoneCell = document.createElement("td");
+        phoneCell.textContent = person.phone;
+
+        const pointsCell = document.createElement("td");
+        const pointsControl = document.createElement("div");
+        pointsControl.className = "points-control";
+
+        const minusButton = document.createElement("button");
+        minusButton.type = "button";
+        minusButton.textContent = "-";
+        minusButton.setAttribute("aria-label", `Subtract one point from ${person.name}`);
+        minusButton.addEventListener("click", () => updatePoints(person.id, -1));
+
+        const pointsValue = document.createElement("span");
+        pointsValue.className = "points-value";
+        pointsValue.textContent = person.points;
+
+        const plusButton = document.createElement("button");
+        plusButton.type = "button";
+        plusButton.textContent = "+";
+        plusButton.setAttribute("aria-label", `Add one point to ${person.name}`);
+        plusButton.addEventListener("click", () => updatePoints(person.id, 1));
+
+        pointsControl.append(minusButton, pointsValue, plusButton);
+        pointsCell.append(pointsControl);
+
+        const actionsCell = document.createElement("td");
+        const rowActions = document.createElement("div");
+        rowActions.className = "row-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => openMemberDialog(person));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "danger";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteMember(person));
+
+        rowActions.append(editButton, deleteButton);
+        actionsCell.append(rowActions);
+        row.append(numberCell, nameCell, addressCell, phoneCell, pointsCell, actionsCell);
+        rosterBody.append(row);
+      });
+
+      memberCount.textContent = roster.length;
+    }
+
+    function updatePoints(id, change) {
+      const person = roster.find((member) => member.id === id);
+      if (!person) return;
+      person.points = Math.max(0, person.points + change);
+      saveRoster();
+      renderRoster();
+    }
+
+    function openMemberDialog(person = null) {
+      memberDialogTitle.textContent = person ? "Edit participant" : "Add participant";
+      memberId.value = person ? person.id : "";
+      memberName.value = person ? person.name : "";
+      memberAddress.value = person ? person.address : "";
+      memberPhone.value = person ? person.phone : "";
+      memberPoints.value = person ? person.points : 0;
+      memberDialog.showModal();
+      memberName.focus();
+    }
+
+    function deleteMember(person) {
+      if (!window.confirm(`Delete ${person.name}?`)) return;
+      roster = roster.filter((member) => member.id !== person.id);
+      saveRoster();
+      renderRoster();
+    }
+
+    memberForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const id = memberId.value ? Number(memberId.value) : Math.max(0, ...roster.map((person) => person.id)) + 1;
+      const updatedPerson = {
+        id,
+        name: memberName.value.trim(),
+        address: memberAddress.value.trim(),
+        phone: memberPhone.value.trim(),
+        points: Math.max(0, Number(memberPoints.value) || 0)
+      };
+
+      const existingIndex = roster.findIndex((person) => person.id === id);
+      if (existingIndex >= 0) {
+        roster[existingIndex] = updatedPerson;
+      } else {
+        roster.push(updatedPerson);
+      }
+
+      saveRoster();
+      renderRoster();
+      memberDialog.close();
+    });
+
+    document.querySelector("#add-member").addEventListener("click", () => openMemberDialog());
+    document.querySelector("#cancel-member").addEventListener("click", () => memberDialog.close());
+    rosterSearch.addEventListener("input", renderRoster);
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const email = form.elements.email.value.trim();
+      const password = form.elements.password.value;
+
+      if (email === validEmail && password === validPassword) {
+        loginSection.hidden = true;
+        main.classList.add("dashboard-open");
+        dashboard.classList.add("active");
+        renderRoster();
+        dashboard.focus();
+        return;
+      }
+
+      window.clearTimeout(dialogTimer);
+      invalidPassword.classList.add("active");
+      dialogTimer = window.setTimeout(() => {
+        invalidPassword.classList.remove("active");
+      }, 3000);
+    });
+  </script>
+</body>
+</html>
