@@ -162,6 +162,20 @@
       display: block;
     }
 
+    .home-page {
+      display: none;
+    }
+
+    .home-page.active {
+      display: block;
+    }
+
+    .home-actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -395,6 +409,16 @@
       <a class="button-link" href="balance.html">Find your balance</a>
     </section>
 
+    <section id="home-page" class="home-page" tabindex="-1" aria-labelledby="home-heading">
+      <h2 id="home-heading">Home</h2>
+      <p class="intro">Welcome, Avrami administrator.</p>
+      <div class="home-actions">
+        <button id="open-dashboard" type="button">Open points dashboard</button>
+        <a class="button-link" href="balance.html">Find your balance</a>
+        <button id="home-logout" class="small-button" type="button">Log out</button>
+      </div>
+    </section>
+
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
       <h2 id="dashboard-heading">Points dashboard</h2>
       <p class="intro">Welcome, Avrami administrator.</p>
@@ -427,8 +451,9 @@
       </div>
 
       <div class="dashboard-actions">
+        <button id="dashboard-home" class="small-button" type="button">Home</button>
         <a class="button-link" href="balance.html">Check a balance</a>
-        <button id="logout" class="small-button" type="button">Log out</button>
+        <button id="dashboard-logout" class="small-button" type="button">Log out</button>
       </div>
     </section>
   </main>
@@ -443,11 +468,14 @@
     const form = document.querySelector("#login-form");
     const main = document.querySelector("main");
     const loginSection = document.querySelector("#login-section");
+    const homePage = document.querySelector("#home-page");
     const dashboard = document.querySelector("#dashboard");
     const invalidPassword = document.querySelector("#invalid-password");
     const rosterBody = document.querySelector("#roster-body");
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
+    const openDashboard = document.querySelector("#open-dashboard");
+    const dashboardHome = document.querySelector("#dashboard-home");
     let invalidPasswordTimer;
 
     const defaultRoster = [
@@ -614,10 +642,8 @@
 
       if (email === validEmail && password === validPassword) {
         loginSection.hidden = true;
-        main.classList.add("dashboard-open");
-        dashboard.classList.add("active");
-        renderRoster();
-        dashboard.focus();
+        homePage.classList.add("active");
+        homePage.focus();
         return;
       }
 
@@ -628,13 +654,32 @@
       }, 3000);
     });
 
-    document.querySelector("#logout").addEventListener("click", () => {
+    openDashboard.addEventListener("click", () => {
+      homePage.classList.remove("active");
+      main.classList.add("dashboard-open");
+      dashboard.classList.add("active");
+      renderRoster();
+      dashboard.focus();
+    });
+
+    dashboardHome.addEventListener("click", () => {
       dashboard.classList.remove("active");
+      main.classList.remove("dashboard-open");
+      homePage.classList.add("active");
+      homePage.focus();
+    });
+
+    function logOut() {
+      dashboard.classList.remove("active");
+      homePage.classList.remove("active");
       loginSection.hidden = false;
       main.classList.remove("dashboard-open");
       form.reset();
       form.elements.email.focus();
-    });
+    }
+
+    document.querySelector("#home-logout").addEventListener("click", logOut);
+    document.querySelector("#dashboard-logout").addEventListener("click", logOut);
   </script>
 </body>
 </html>
