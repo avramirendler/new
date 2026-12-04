@@ -464,7 +464,7 @@
       <div class="roster-toolbar">
         <label for="roster-search">
           Search participants
-          <input id="roster-search" type="search" placeholder="Name or phone">
+          <input id="roster-search" type="search" placeholder="Name or member ID">
         </label>
       </div>
 
@@ -474,7 +474,6 @@
             <tr>
               <th>Member ID</th>
               <th>Name</th>
-              <th>Phone</th>
               <th>Points</th>
             </tr>
           </thead>
@@ -514,24 +513,24 @@
     let invalidPasswordTimer;
 
     const defaultRoster = [
-      { name: "Badouch, Moshe", phone: "(732) 534-0236", points: 0 },
-      { name: "Baumwolspiner, Hillel", phone: "732-367-4106", points: 0 },
-      { name: "Braun, Boruch Tzvi", phone: "(732) 792-3383", points: 0 },
-      { name: "Bromberg, Eliezer", phone: "(732) 540-3357", points: 0 },
-      { name: "Chesir, Binyamin Zev", phone: "(732) 367-7485", points: 0 },
-      { name: "Fakheri, Yehoshua", phone: "(732) 367-0737", points: 0 },
-      { name: "Garber, Avraham", phone: "(718) 619-7589", points: 0 },
-      { name: "Goldman, Boruch Peretz", phone: "(732) 228-1507", points: 0 },
-      { name: "Greenspan, Yitzchok", phone: "(732) 370-6810", points: 0 },
-      { name: "Kahanow, Yonah", phone: "(718) 644-9037", points: 0 },
-      { name: "Krieger, Baruch", phone: "(732) 370-3204", points: 0 },
-      { name: "Neuhaus, Ezra", phone: "(732) 569-7031", points: 0 },
-      { name: "Petegorsky, Yehuda Aryeh", phone: "(732) 367-4911", points: 0 },
-      { name: "Rendler, Avrami", phone: "(732) 276-6604", points: 0 },
-      { name: "Ritterman, Nechemia Chaim", phone: "(732) 719-7304", points: 0 },
-      { name: "Sachs, Yisroel", phone: "(732) 276-5674", points: 0 },
-      { name: "Schur, Yisroel", phone: "(732) 364-4379", points: 0 },
-      { name: "Tchiprout, Yair Yosef", phone: "(732) 363-6030", points: 0 }
+      { name: "Badouch, Moshe", points: 0 },
+      { name: "Baumwolspiner, Hillel", points: 0 },
+      { name: "Braun, Boruch Tzvi", points: 0 },
+      { name: "Bromberg, Eliezer", points: 0 },
+      { name: "Chesir, Binyamin Zev", points: 0 },
+      { name: "Fakheri, Yehoshua", points: 0 },
+      { name: "Garber, Avraham", points: 0 },
+      { name: "Goldman, Boruch Peretz", points: 0 },
+      { name: "Greenspan, Yitzchok", points: 0 },
+      { name: "Kahanow, Yonah", points: 0 },
+      { name: "Krieger, Baruch", points: 0 },
+      { name: "Neuhaus, Ezra", points: 0 },
+      { name: "Petegorsky, Yehuda Aryeh", points: 0 },
+      { name: "Rendler, Avrami", points: 0 },
+      { name: "Ritterman, Nechemia Chaim", points: 0 },
+      { name: "Sachs, Yisroel", points: 0 },
+      { name: "Schur, Yisroel", points: 0 },
+      { name: "Tchiprout, Yair Yosef", points: 0 }
     ];
 
     let roster = loadRoster();
@@ -565,7 +564,6 @@
           return {
             id,
             name: person.name,
-            phone: person.phone,
             points: Math.max(0, Number(person.points) || 0)
           };
         });
@@ -582,7 +580,7 @@
     function renderRoster() {
       const query = rosterSearch.value.trim().toLowerCase();
       const visibleRoster = roster.filter((person) =>
-        `${person.id} ${person.name} ${person.phone}`.toLowerCase().includes(query)
+        `${person.id} ${person.name}`.toLowerCase().includes(query)
       );
 
       rosterBody.replaceChildren();
@@ -629,16 +627,13 @@
           nameCell.append(editButton);
         }
 
-        const phoneCell = document.createElement("td");
-        phoneCell.textContent = person.phone;
-
         const pointsCell = document.createElement("td");
         const pointsValue = document.createElement("span");
         pointsValue.className = "points-value";
         pointsValue.textContent = person.points;
         pointsCell.append(pointsValue);
 
-        row.append(numberCell, nameCell, phoneCell, pointsCell);
+        row.append(numberCell, nameCell, pointsCell);
         rosterBody.append(row);
       });
 
