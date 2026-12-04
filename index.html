@@ -473,8 +473,8 @@
           <thead>
             <tr>
               <th>Member ID</th>
-              <th>Name</th>
               <th>Points</th>
+              <th>Name</th>
             </tr>
           </thead>
           <tbody id="roster-body"></tbody>
@@ -633,7 +633,7 @@
         pointsValue.textContent = person.points;
         pointsCell.append(pointsValue);
 
-        row.append(numberCell, nameCell, pointsCell);
+        row.append(numberCell, pointsCell, nameCell);
         rosterBody.append(row);
       });
 
