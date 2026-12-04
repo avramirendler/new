@@ -431,6 +431,7 @@
       <h2 id="home-heading">Home</h2>
       <p class="intro">Welcome, Avrami administrator.</p>
       <div class="home-actions">
+        <button id="manage-names" type="button">Manage</button>
         <button id="open-dashboard" type="button">Open points dashboard</button>
         <a class="button-link" href="balance.html">Find your balance</a>
         <button id="home-logout" class="small-button" type="button">Log out</button>
@@ -469,7 +470,7 @@
       </div>
 
       <div class="dashboard-actions">
-        <button id="manage-names" class="small-button" type="button">Manage</button>
+        <button id="save-names" class="small-button" type="button" hidden>Save names</button>
         <button id="cancel-name-management" class="small-button" type="button" hidden>Cancel</button>
         <button id="dashboard-home" class="small-button" type="button">Home</button>
         <a class="button-link" href="balance.html">Check a balance</a>
@@ -495,6 +496,7 @@
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
     const manageNamesButton = document.querySelector("#manage-names");
+    const saveNamesButton = document.querySelector("#save-names");
     const cancelNameManagementButton = document.querySelector("#cancel-name-management");
     const openDashboard = document.querySelector("#open-dashboard");
     const dashboardHome = document.querySelector("#dashboard-home");
@@ -622,7 +624,7 @@
     function setNameManagementMode(enabled) {
       isManagingNames = enabled;
       rosterSearch.disabled = enabled;
-      manageNamesButton.textContent = enabled ? "Save names" : "Manage";
+      saveNamesButton.hidden = !enabled;
       cancelNameManagementButton.hidden = !enabled;
       renderRoster();
       if (enabled) {
@@ -679,13 +681,7 @@
 
     rosterSearch.addEventListener("input", renderRoster);
 
-    manageNamesButton.addEventListener("click", () => {
-      if (!isManagingNames) {
-        rosterSearch.value = "";
-        setNameManagementMode(true);
-        return;
-      }
-
+    saveNamesButton.addEventListener("click", () => {
       const nameInputs = [...rosterBody.querySelectorAll(".participant-name-editor")];
       const invalidNameInput = nameInputs.find((input) => !input.value.trim());
       if (invalidNameInput) {
@@ -700,6 +696,23 @@
       saveRoster();
       setNameManagementMode(false);
     });
+
+    function showDashboard(manageNames = false) {
+      homePage.classList.remove("active");
+      main.classList.remove("home-open");
+      main.classList.add("dashboard-open");
+      dashboard.classList.add("active");
+      dashboard.focus();
+
+      if (manageNames) {
+        rosterSearch.value = "";
+        setNameManagementMode(true);
+      } else {
+        renderRoster();
+      }
+    }
+
+    manageNamesButton.addEventListener("click", () => showDashboard(true));
 
     cancelNameManagementButton.addEventListener("click", () => {
       setNameManagementMode(false);
@@ -727,12 +740,7 @@
     });
 
     openDashboard.addEventListener("click", () => {
-      homePage.classList.remove("active");
-      main.classList.remove("home-open");
-      main.classList.add("dashboard-open");
-      dashboard.classList.add("active");
-      renderRoster();
-      dashboard.focus();
+      showDashboard();
     });
 
     dashboardHome.addEventListener("click", () => {
