@@ -315,6 +315,12 @@
       font: inherit;
     }
 
+    .participant-name-editor {
+      min-height: 36px;
+      padding: 6px 8px;
+      font: inherit;
+    }
+
     .inline-points-editor button {
       min-height: 34px;
       padding: 0 8px;
@@ -463,6 +469,8 @@
       </div>
 
       <div class="dashboard-actions">
+        <button id="manage-names" class="small-button" type="button">Manage</button>
+        <button id="cancel-name-management" class="small-button" type="button" hidden>Cancel</button>
         <button id="dashboard-home" class="small-button" type="button">Home</button>
         <a class="button-link" href="balance.html">Check a balance</a>
         <button id="dashboard-logout" class="small-button" type="button">Log out</button>
@@ -486,6 +494,8 @@
     const rosterBody = document.querySelector("#roster-body");
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
+    const manageNamesButton = document.querySelector("#manage-names");
+    const cancelNameManagementButton = document.querySelector("#cancel-name-management");
     const openDashboard = document.querySelector("#open-dashboard");
     const dashboardHome = document.querySelector("#dashboard-home");
     let invalidPasswordTimer;
@@ -512,6 +522,7 @@
     ];
 
     let roster = loadRoster();
+    let isManagingNames = false;
     saveRoster();
 
     function generateMemberId(usedIds = new Set()) {
@@ -569,17 +580,28 @@
         numberCell.textContent = person.id;
 
         const nameCell = document.createElement("td");
-        const name = document.createElement("div");
-        name.textContent = person.name;
-        nameCell.append(name);
+        if (isManagingNames) {
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "participant-name-editor";
+          nameInput.required = true;
+          nameInput.value = person.name;
+          nameInput.dataset.memberId = String(person.id);
+          nameInput.setAttribute("aria-label", `Participant name for ${person.name}`);
+          nameCell.append(nameInput);
+        } else {
+          const name = document.createElement("div");
+          name.textContent = person.name;
+          nameCell.append(name);
 
-        const editButton = document.createElement("button");
-        editButton.type = "button";
-        editButton.className = "inline-edit-button";
-        editButton.textContent = "Edit points";
-        editButton.setAttribute("aria-label", `Edit points for ${person.name}`);
-        editButton.addEventListener("click", () => openPointsEditor(person, editButton));
-        nameCell.append(editButton);
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "inline-edit-button";
+          editButton.textContent = "Edit points";
+          editButton.setAttribute("aria-label", `Edit points for ${person.name}`);
+          editButton.addEventListener("click", () => openPointsEditor(person, editButton));
+          nameCell.append(editButton);
+        }
 
         const phoneCell = document.createElement("td");
         phoneCell.textContent = person.phone;
@@ -595,6 +617,17 @@
       });
 
       memberCount.textContent = roster.length;
+    }
+
+    function setNameManagementMode(enabled) {
+      isManagingNames = enabled;
+      rosterSearch.disabled = enabled;
+      manageNamesButton.textContent = enabled ? "Save names" : "Manage";
+      cancelNameManagementButton.hidden = !enabled;
+      renderRoster();
+      if (enabled) {
+        rosterBody.querySelector(".participant-name-editor")?.focus();
+      }
     }
 
     function openPointsEditor(person, editButton) {
@@ -646,6 +679,32 @@
 
     rosterSearch.addEventListener("input", renderRoster);
 
+    manageNamesButton.addEventListener("click", () => {
+      if (!isManagingNames) {
+        rosterSearch.value = "";
+        setNameManagementMode(true);
+        return;
+      }
+
+      const nameInputs = [...rosterBody.querySelectorAll(".participant-name-editor")];
+      const invalidNameInput = nameInputs.find((input) => !input.value.trim());
+      if (invalidNameInput) {
+        invalidNameInput.value = "";
+        invalidNameInput.reportValidity();
+        return;
+      }
+
+      nameInputs.forEach((input, index) => {
+        roster[index].name = input.value.trim();
+      });
+      saveRoster();
+      setNameManagementMode(false);
+    });
+
+    cancelNameManagementButton.addEventListener("click", () => {
+      setNameManagementMode(false);
+    });
+
     form.addEventListener("submit", (event) => {
       event.preventDefault();
 
@@ -677,6 +736,9 @@
     });
 
     dashboardHome.addEventListener("click", () => {
+      if (isManagingNames) {
+        setNameManagementMode(false);
+      }
       dashboard.classList.remove("active");
       main.classList.remove("dashboard-open");
       main.classList.add("home-open");
@@ -685,6 +747,9 @@
     });
 
     function logOut() {
+      if (isManagingNames) {
+        setNameManagementMode(false);
+      }
       dashboard.classList.remove("active");
       homePage.classList.remove("active");
       loginSection.hidden = false;
