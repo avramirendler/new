@@ -41,6 +41,13 @@
       width: min(100%, 1100px);
     }
 
+    main.home-open {
+      display: flex;
+      width: min(100%, 1100px);
+      min-height: calc(100vh - 48px);
+      flex-direction: column;
+    }
+
     .masthead {
       padding-bottom: 20px;
       border-bottom: 3px double var(--ink);
@@ -167,11 +174,15 @@
     }
 
     .home-page.active {
-      display: block;
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
     }
 
     .home-actions {
       display: grid;
+      width: min(100%, 360px);
       gap: 10px;
       margin-top: 20px;
     }
@@ -367,6 +378,10 @@
         padding: 24px 20px;
       }
 
+      main.home-open {
+        min-height: calc(100vh - 28px);
+      }
+
       .dashboard-grid {
         grid-template-columns: 1fr;
       }
@@ -400,13 +415,10 @@
             <input name="remember" type="checkbox">
             Remember me
           </label>
-          <a href="forgot-password.html">Forgot password?</a>
         </div>
 
         <button type="submit">Sign in</button>
       </form>
-
-      <a class="button-link" href="balance.html">Find your balance</a>
     </section>
 
     <section id="home-page" class="home-page" tabindex="-1" aria-labelledby="home-heading">
@@ -642,6 +654,7 @@
 
       if (email === validEmail && password === validPassword) {
         loginSection.hidden = true;
+        main.classList.add("home-open");
         homePage.classList.add("active");
         homePage.focus();
         return;
@@ -656,6 +669,7 @@
 
     openDashboard.addEventListener("click", () => {
       homePage.classList.remove("active");
+      main.classList.remove("home-open");
       main.classList.add("dashboard-open");
       dashboard.classList.add("active");
       renderRoster();
@@ -665,6 +679,7 @@
     dashboardHome.addEventListener("click", () => {
       dashboard.classList.remove("active");
       main.classList.remove("dashboard-open");
+      main.classList.add("home-open");
       homePage.classList.add("active");
       homePage.focus();
     });
@@ -673,6 +688,7 @@
       dashboard.classList.remove("active");
       homePage.classList.remove("active");
       loginSection.hidden = false;
+      main.classList.remove("home-open");
       main.classList.remove("dashboard-open");
       form.reset();
       form.elements.email.focus();
