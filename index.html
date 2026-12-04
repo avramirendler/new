@@ -292,8 +292,14 @@
       display: block;
       min-height: 30px;
       margin-top: 6px;
+      margin-left: auto;
       padding: 0 8px;
       font-size: 10px;
+    }
+
+    .row-actions {
+      text-align: right;
+      white-space: nowrap;
     }
 
     .inline-points-editor {
@@ -477,6 +483,7 @@
               <th>Name</th>
               <th>Points</th>
               <th>Member ID</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="roster-body"></tbody>
@@ -626,6 +633,9 @@
         pointsValue.className = "points-value";
         pointsValue.textContent = person.points;
         pointsCell.append(pointsValue);
+
+        const actionsCell = document.createElement("td");
+        actionsCell.className = "row-actions";
         if (!isManagingNames) {
           const editButton = document.createElement("button");
           editButton.type = "button";
@@ -633,10 +643,10 @@
           editButton.textContent = "Edit points";
           editButton.setAttribute("aria-label", `Edit points for ${person.name}`);
           editButton.addEventListener("click", () => openPointsEditor(person, editButton));
-          pointsCell.append(editButton);
+          actionsCell.append(editButton);
         }
 
-        row.append(nameCell, pointsCell, numberCell);
+        row.append(nameCell, pointsCell, numberCell, actionsCell);
         rosterBody.append(row);
       });
 
