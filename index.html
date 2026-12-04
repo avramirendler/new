@@ -177,14 +177,16 @@
       display: flex;
       flex: 1;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
     .home-actions {
       display: grid;
-      width: min(100%, 360px);
+      width: 100%;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 20px;
+      margin-top: auto;
+      padding-top: 20px;
     }
 
     .dashboard-grid {
@@ -386,6 +388,10 @@
 
       main.home-open {
         min-height: calc(100vh - 28px);
+      }
+
+      .home-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .dashboard-grid {
