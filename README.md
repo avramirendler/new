@@ -7,8 +7,11 @@ IDs, and balances are included in the public page, and changes are stored only i
 the current browser. They are not private or synchronized across devices. A
 server-side backend is required for secure login and shared point balances.
 
-The points dashboard includes a classroom-style seating chart with Blue and Red
-tick buttons at each student's seat. Giving either color of tick subtracts one
-point from that student's balance; ticks cannot reduce a balance below zero.
-Tick counts and balances are saved in the current browser. In Manage, use the
-Move up and Move down controls to change desk positions, then save the changes.
+The Class Chart button is on the admin home. The chart shows the 18 students in
+six columns and three rows, with the teacher below the desks. Each student
+earns one point per calendar day; points are granted at midnight while the admin
+page is open and catch up when it is opened again. Mark one kind of tick during
+the lesson, then review the pending ticks with Finish lesson before confirming
+the deductions. Pending ticks and balances are saved in the current browser. In
+Manage, use Move up and Move down to change desk positions, then save the
+changes.

@@ -187,7 +187,7 @@
     .home-actions {
       display: grid;
       width: 100%;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-top: auto;
       padding-top: 20px;
@@ -379,7 +379,7 @@
       display: grid;
       width: min(100%, 280px);
       min-height: 64px;
-      margin: 0 auto 24px;
+      margin: 24px auto 0;
       padding: 10px;
       place-content: center;
       border: 2px solid #6c513b;
@@ -387,8 +387,7 @@
       text-align: center;
     }
 
-    .teacher-area span,
-    .back-of-class {
+    .teacher-area span {
       font-family: Arial, Helvetica, sans-serif;
       font-size: 10px;
       font-weight: 700;
@@ -402,10 +401,10 @@
 
     .seat-grid {
       display: grid;
-      max-width: 900px;
+      max-width: 1080px;
       margin: 0 auto;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
     }
 
     .student-desk {
@@ -434,20 +433,15 @@
       font-weight: 700;
     }
 
-    .student-points {
+    .pending-ticks {
       margin: 8px 0 10px;
       color: #4b4943;
       font-size: 12px;
     }
 
-    .student-points strong {
-      color: var(--ink);
-      font-size: 17px;
-    }
-
-    .desk-ticks {
+    .desk-tick-actions {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: 1fr;
       gap: 6px;
     }
 
@@ -458,23 +452,9 @@
       letter-spacing: 0;
     }
 
-    .tick-button.blue {
-      background: #174e8c;
-    }
-
-    .tick-button.red {
-      background: #a12620;
-    }
-
     .tick-button:disabled {
       background: #777;
       cursor: not-allowed;
-    }
-
-    .back-of-class {
-      margin-top: 22px;
-      color: #4b594b;
-      text-align: center;
     }
 
     .dashboard-actions {
@@ -523,6 +503,12 @@
 
     .invalid-password.active {
       display: block;
+    }
+
+    @media (max-width: 760px) {
+      .seat-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 420px) {
@@ -606,6 +592,7 @@
       <div class="home-actions">
         <button id="manage-names" type="button">Manage</button>
         <button id="open-dashboard" type="button">Open points dashboard</button>
+        <button id="open-class-chart" type="button">Class chart</button>
         <a class="button-link" href="balance.html">Find your balance</a>
         <button id="home-logout" class="small-button" type="button">Log out</button>
       </div>
@@ -613,18 +600,39 @@
 
     <section id="class-chart" class="class-chart" tabindex="-1" aria-labelledby="class-chart-heading">
       <h2 id="class-chart-heading">Class chart</h2>
-      <p class="intro">Give a Blue or Red tick to deduct 1 point. Ticks and balances are saved in this browser.</p>
-      <div class="classroom" aria-label="Classroom seating chart">
-        <div class="teacher-area">
-          <span>Front of class</span>
-          <strong>Teacher</strong>
+      <div id="classroom-view">
+        <p class="intro">Each student earns 1 point per calendar day; missed days catch up when this page is reopened. Mark one tick during class, then review before deducting at lesson end.</p>
+        <div class="classroom" aria-label="Classroom seating chart">
+          <div id="class-chart-body" class="seat-grid" role="list" aria-label="Student desks"></div>
+          <div class="teacher-area">
+            <span>Teacher</span>
+          </div>
         </div>
-        <div id="class-chart-body" class="seat-grid" role="list" aria-label="Student seats"></div>
-        <div class="back-of-class">Back of class</div>
+        <div class="dashboard-actions">
+          <button id="finish-lesson" class="small-button" type="button">Finish lesson</button>
+          <button id="class-chart-home" class="small-button" type="button">Home</button>
+        </div>
       </div>
-      <div class="dashboard-actions">
-        <button id="class-chart-home" class="small-button" type="button">Home</button>
-      </div>
+      <section id="lesson-review" tabindex="-1" aria-labelledby="lesson-review-heading" hidden>
+        <h3 id="lesson-review-heading">Review lesson ticks</h3>
+        <p class="intro">Check the ticks below. No points are deducted until you confirm.</p>
+        <div class="roster-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Ticks to deduct</th>
+              </tr>
+            </thead>
+            <tbody id="lesson-review-body"></tbody>
+          </table>
+        </div>
+        <p id="lesson-review-total" class="intro" role="status" aria-live="polite"></p>
+        <div class="dashboard-actions">
+          <button id="back-to-classroom" class="small-button" type="button">Back to class</button>
+          <button id="confirm-finish-lesson" class="small-button" type="button">Deduct points and finish lesson</button>
+        </div>
+      </section>
     </section>
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
@@ -662,7 +670,6 @@
       <div class="dashboard-actions">
         <button id="save-names" class="small-button" type="button" hidden>Save changes</button>
         <button id="cancel-name-management" class="small-button" type="button" hidden>Cancel</button>
-        <button id="open-class-chart" class="small-button" type="button">Class chart</button>
         <button id="dashboard-home" class="small-button" type="button">Home</button>
       </div>
     </section>
@@ -682,9 +689,13 @@
     const homePage = document.querySelector("#home-page");
     const dashboard = document.querySelector("#dashboard");
     const classChart = document.querySelector("#class-chart");
+    const classroomView = document.querySelector("#classroom-view");
+    const lessonReview = document.querySelector("#lesson-review");
     const invalidPassword = document.querySelector("#invalid-password");
     const rosterBody = document.querySelector("#roster-body");
     const classChartBody = document.querySelector("#class-chart-body");
+    const lessonReviewBody = document.querySelector("#lesson-review-body");
+    const lessonReviewTotal = document.querySelector("#lesson-review-total");
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
     const manageNamesButton = document.querySelector("#manage-names");
@@ -693,6 +704,9 @@
     const openDashboard = document.querySelector("#open-dashboard");
     const openClassChart = document.querySelector("#open-class-chart");
     const classChartHome = document.querySelector("#class-chart-home");
+    const finishLessonButton = document.querySelector("#finish-lesson");
+    const backToClassroomButton = document.querySelector("#back-to-classroom");
+    const confirmFinishLessonButton = document.querySelector("#confirm-finish-lesson");
     const dashboardHome = document.querySelector("#dashboard-home");
     let invalidPasswordTimer;
 
@@ -724,11 +738,13 @@
     ];
 
     let roster = loadRoster();
-    let tickCounts = loadTickCounts();
+    let pendingTicks = loadPendingTicks();
     let isManagingNames = false;
     let managementOrder = null;
     let managementDrafts = new Map();
+    grantDailyPoints();
     saveRoster();
+    scheduleDailyPointGrant();
 
     function generateMemberId(usedIds = new Set()) {
       let id;
@@ -770,32 +786,89 @@
       localStorage.setItem("avramiRoster", JSON.stringify(roster));
     }
 
-    function loadTickCounts() {
+    function refreshRosterPointDisplays() {
+      rosterBody.querySelectorAll(".points-value").forEach((value) => {
+        const person = roster.find((member) => String(member.id) === value.dataset.memberId);
+        if (person) value.textContent = person.points;
+      });
+
+      rosterBody.querySelectorAll(".inline-points-editor input").forEach((input) => {
+        if (input.dataset.userEdited === "true") return;
+        const person = roster.find((member) => String(member.id) === input.dataset.memberId);
+        if (person) input.value = person.points;
+      });
+    }
+
+    function localDateTimestamp(dateKey) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+      const timestamp = Date.parse(`${dateKey}T00:00:00Z`);
+      return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === dateKey
+        ? timestamp
+        : null;
+    }
+
+    function grantDailyPoints() {
+      const now = new Date();
+      const today = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+      const todayTimestamp = localDateTimestamp(today);
+      const lastGrantedDate = localStorage.getItem("avramiDailyPointsLastGranted");
+      const lastGrantedTimestamp = lastGrantedDate
+        ? localDateTimestamp(lastGrantedDate)
+        : null;
+      const daysToGrant = lastGrantedTimestamp === null
+        ? 1
+        : Math.max(0, Math.floor((todayTimestamp - lastGrantedTimestamp) / 86400000));
+
+      if (daysToGrant > 0) {
+        roster.forEach((person) => {
+          person.points += daysToGrant;
+        });
+        saveRoster();
+        refreshRosterPointDisplays();
+      }
+
+      if (lastGrantedTimestamp === null || todayTimestamp > lastGrantedTimestamp) {
+        localStorage.setItem("avramiDailyPointsLastGranted", today);
+      }
+    }
+
+    function scheduleDailyPointGrant() {
+      const now = new Date();
+      const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      window.setTimeout(() => {
+        grantDailyPoints();
+        renderClassChart();
+        scheduleDailyPointGrant();
+      }, nextDay.getTime() - now.getTime() + 50);
+    }
+
+    function loadPendingTicks() {
       try {
-        const saved = JSON.parse(localStorage.getItem("avramiTickCounts") || "{}");
+        const saved = JSON.parse(localStorage.getItem("avramiPendingLessonTicks") || "{}");
         if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
 
-        return Object.fromEntries(Object.entries(saved).map(([id, counts]) => [
+        return Object.fromEntries(Object.entries(saved).map(([id, count]) => [
           id,
-          {
-            blue: Number.isSafeInteger(counts?.blue) && counts.blue >= 0 ? counts.blue : 0,
-            red: Number.isSafeInteger(counts?.red) && counts.red >= 0 ? counts.red : 0
-          }
+          Number.isSafeInteger(count) && count >= 0 ? count : 0
         ]));
       } catch {
         return {};
       }
     }
 
-    function saveTickCounts() {
-      localStorage.setItem("avramiTickCounts", JSON.stringify(tickCounts));
+    function savePendingTicks() {
+      localStorage.setItem("avramiPendingLessonTicks", JSON.stringify(pendingTicks));
     }
 
     function renderClassChart() {
       classChartBody.replaceChildren();
 
       roster.forEach((person, index) => {
-        const counts = tickCounts[person.id] || { blue: 0, red: 0 };
+        const count = pendingTicks[person.id] || 0;
         const desk = document.createElement("article");
         desk.className = "student-desk";
         desk.setAttribute("role", "listitem");
@@ -808,54 +881,142 @@
         name.className = "student-name";
         name.textContent = person.name;
 
-        const points = document.createElement("p");
-        points.className = "student-points";
-        points.append("Points: ");
-        const pointsValue = document.createElement("strong");
-        pointsValue.textContent = person.points;
-        points.append(pointsValue);
+        const tickSummary = document.createElement("p");
+        tickSummary.className = "pending-ticks";
+        tickSummary.textContent = `${count} ${count === 1 ? "tick" : "ticks"} this lesson`;
 
-        const ticks = document.createElement("div");
-        ticks.className = "desk-ticks";
-        ticks.append(
-          createTickButton(person, "blue", counts.blue),
-          createTickButton(person, "red", counts.red)
+        const tickActions = document.createElement("div");
+        tickActions.className = "desk-tick-actions";
+        tickActions.append(
+          createTickButton(person, count),
+          createUndoTickButton(person, count)
         );
-        desk.append(seatNumber, name, points, ticks);
+        desk.append(seatNumber, name, tickSummary, tickActions);
         classChartBody.append(desk);
       });
     }
 
-    function createTickButton(person, color, count) {
+    function createTickButton(person, count) {
       const tickButton = document.createElement("button");
       tickButton.type = "button";
-      tickButton.className = `tick-button ${color}`;
-      tickButton.textContent = `${color === "blue" ? "Blue" : "Red"} · ${count}`;
-      tickButton.disabled = person.points < 1;
+      tickButton.className = "tick-button";
+      tickButton.textContent = "Add tick";
+      tickButton.disabled = count >= person.points;
       tickButton.dataset.memberId = person.id;
-      tickButton.dataset.tickColor = color;
+      tickButton.dataset.tickAction = "add";
       tickButton.setAttribute(
         "aria-label",
-        `Give ${color} tick to ${person.name}; deducts 1 point`
+        `Add a tick for ${person.name}; it will deduct 1 point when the lesson is finished`
       );
-      tickButton.addEventListener("click", () => giveTick(person.id, color));
+      tickButton.addEventListener("click", () => addPendingTick(person.id));
       return tickButton;
     }
 
-    function giveTick(memberId, color) {
-      const member = roster.find((person) => person.id === memberId);
-      if (!member || member.points < 1) return;
+    function createUndoTickButton(person, count) {
+      const undoButton = document.createElement("button");
+      undoButton.type = "button";
+      undoButton.className = "tick-button";
+      undoButton.textContent = "Undo tick";
+      undoButton.disabled = count < 1;
+      undoButton.dataset.memberId = person.id;
+      undoButton.dataset.tickAction = "undo";
+      undoButton.setAttribute("aria-label", `Remove one pending tick for ${person.name}`);
+      undoButton.addEventListener("click", () => removePendingTick(person.id));
+      return undoButton;
+    }
 
-      member.points -= 1;
-      const counts = tickCounts[memberId] || { blue: 0, red: 0 };
-      counts[color] += 1;
-      tickCounts[memberId] = counts;
-      saveRoster();
-      saveTickCounts();
+    function addPendingTick(memberId) {
+      const member = roster.find((person) => person.id === memberId);
+      if (!member) return;
+
+      const count = pendingTicks[memberId] || 0;
+      if (count >= member.points) return;
+      pendingTicks[memberId] = count + 1;
+      savePendingTicks();
       renderClassChart();
       classChartBody.querySelector(
-        `[data-member-id="${memberId}"][data-tick-color="${color}"]`
+        `[data-member-id="${memberId}"]`
       )?.focus();
+    }
+
+    function removePendingTick(memberId) {
+      const count = pendingTicks[memberId] || 0;
+      if (count < 1) return;
+      if (count === 1) {
+        delete pendingTicks[memberId];
+      } else {
+        pendingTicks[memberId] = count - 1;
+      }
+      savePendingTicks();
+      renderClassChart();
+      const undoButton = classChartBody.querySelector(
+        `[data-member-id="${memberId}"][data-tick-action="undo"]:not(:disabled)`
+      );
+      (undoButton || classChartBody.querySelector(
+        `[data-member-id="${memberId}"][data-tick-action="add"]`
+      ))?.focus();
+    }
+
+    function renderLessonReview() {
+      lessonReviewBody.replaceChildren();
+      let totalTicks = 0;
+
+      roster.forEach((person) => {
+        const count = pendingTicks[person.id] || 0;
+        if (count < 1) return;
+
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        nameCell.textContent = person.name;
+        const countCell = document.createElement("td");
+        countCell.textContent = count;
+        row.append(nameCell, countCell);
+        lessonReviewBody.append(row);
+        totalTicks += count;
+      });
+
+      const insufficientMember = roster.find(
+        (person) => (pendingTicks[person.id] || 0) > person.points
+      );
+      confirmFinishLessonButton.disabled = Boolean(insufficientMember);
+      if (insufficientMember) {
+        lessonReviewTotal.textContent =
+          `${insufficientMember.name} has fewer points than pending ticks. Adjust the balance before finishing.`;
+        confirmFinishLessonButton.textContent = "Cannot finish lesson";
+        return;
+      }
+
+      if (totalTicks === 0) {
+        const row = document.createElement("tr");
+        const emptyCell = document.createElement("td");
+        emptyCell.colSpan = 2;
+        emptyCell.textContent = "No ticks marked.";
+        row.append(emptyCell);
+        lessonReviewBody.append(row);
+        lessonReviewTotal.textContent = "No points will be deducted.";
+        confirmFinishLessonButton.textContent = "Finish lesson";
+      } else {
+        lessonReviewTotal.textContent = `${totalTicks} ${totalTicks === 1 ? "point" : "points"} will be deducted.`;
+        confirmFinishLessonButton.textContent = "Deduct points and finish lesson";
+      }
+    }
+
+    function confirmLessonFinish() {
+      if (roster.some((person) => (pendingTicks[person.id] || 0) > person.points)) {
+        renderLessonReview();
+        return;
+      }
+
+      roster.forEach((person) => {
+        person.points -= pendingTicks[person.id] || 0;
+      });
+      pendingTicks = {};
+      saveRoster();
+      savePendingTicks();
+      renderClassChart();
+      lessonReview.hidden = true;
+      classroomView.hidden = false;
+      classChart.focus();
     }
 
     function renderRoster() {
@@ -910,6 +1071,7 @@
         const pointsCell = document.createElement("td");
         const pointsValue = document.createElement("span");
         pointsValue.className = "points-value";
+        pointsValue.dataset.memberId = String(person.id);
         pointsValue.textContent = person.points;
         pointsCell.append(pointsValue);
 
@@ -1005,11 +1167,15 @@
 
       const pointsInput = document.createElement("input");
       pointsInput.type = "number";
-      pointsInput.min = "0";
+      pointsInput.min = pendingTicks[person.id] || 0;
       pointsInput.step = "1";
       pointsInput.required = true;
       pointsInput.value = person.points;
+      pointsInput.dataset.memberId = String(person.id);
       pointsInput.setAttribute("aria-label", `Points for ${person.name}`);
+      pointsInput.addEventListener("input", () => {
+        pointsInput.dataset.userEdited = "true";
+      });
       pointsLabel.append(pointsInput);
 
       const saveButton = document.createElement("button");
@@ -1030,11 +1196,21 @@
       pointsForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const points = Number(pointsInput.value);
+        const pendingCount = pendingTicks[person.id] || 0;
         if (!Number.isSafeInteger(points) || points < 0) {
+          pointsInput.setCustomValidity("Enter a whole number of 0 or more.");
+          pointsInput.reportValidity();
+          return;
+        }
+        if (points < pendingCount) {
+          pointsInput.setCustomValidity(
+            `Points cannot be lower than the ${pendingCount} pending tick${pendingCount === 1 ? "" : "s"}.`
+          );
           pointsInput.reportValidity();
           return;
         }
 
+        pointsInput.setCustomValidity("");
         const member = roster.find((item) => item.id === person.id);
         if (!member) return;
         member.points = points;
@@ -1054,6 +1230,12 @@
         const id = input.value.trim();
         if (!/^[0-9]{6}$/.test(id)) {
           input.setCustomValidity("Enter a six-digit member ID.");
+          input.reportValidity();
+          return;
+        }
+        const currentId = input.dataset.memberId;
+        if (id !== currentId && (pendingTicks[currentId] || 0) > 0) {
+          input.setCustomValidity("Finish the lesson before changing a member ID with pending ticks.");
           input.reportValidity();
           return;
         }
@@ -1108,6 +1290,8 @@
       main.classList.remove("dashboard-open");
       main.classList.add("class-chart-open");
       classChart.classList.add("active");
+      classroomView.hidden = false;
+      lessonReview.hidden = true;
       renderClassChart();
       classChart.focus();
     }
@@ -1145,6 +1329,21 @@
     });
 
     openClassChart.addEventListener("click", showClassChart);
+
+    finishLessonButton.addEventListener("click", () => {
+      renderLessonReview();
+      classroomView.hidden = true;
+      lessonReview.hidden = false;
+      lessonReview.focus();
+    });
+
+    backToClassroomButton.addEventListener("click", () => {
+      lessonReview.hidden = true;
+      classroomView.hidden = false;
+      finishLessonButton.focus();
+    });
+
+    confirmFinishLessonButton.addEventListener("click", confirmLessonFinish);
 
     classChartHome.addEventListener("click", () => {
       classChart.classList.remove("active");
