@@ -41,6 +41,10 @@
       width: min(100%, 1100px);
     }
 
+    main.class-chart-open {
+      width: min(100%, 1100px);
+    }
+
     main.home-open {
       display: flex;
       width: min(100%, 1100px);
@@ -253,6 +257,11 @@
       border: 1px solid var(--rule);
     }
 
+    .chart-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -342,6 +351,45 @@
       min-height: 34px;
       padding: 0 8px;
       font-size: 10px;
+    }
+
+    .class-chart {
+      display: none;
+    }
+
+    .class-chart.active {
+      display: block;
+    }
+
+    .chart-tick-cell {
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .chart-tick-count {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .tick-button {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 11px;
+    }
+
+    .tick-button.blue {
+      background: #174e8c;
+    }
+
+    .tick-button.red {
+      background: #a12620;
+    }
+
+    .tick-button:disabled {
+      background: #777;
+      cursor: not-allowed;
     }
 
     .dashboard-actions {
@@ -459,6 +507,27 @@
       </div>
     </section>
 
+    <section id="class-chart" class="class-chart" tabindex="-1" aria-labelledby="class-chart-heading">
+      <h2 id="class-chart-heading">Class chart</h2>
+      <p class="intro">Give a Blue or Red tick to deduct 1 point. Ticks and balances are saved in this browser.</p>
+      <div class="chart-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Points</th>
+              <th>Blue</th>
+              <th>Red</th>
+            </tr>
+          </thead>
+          <tbody id="class-chart-body"></tbody>
+        </table>
+      </div>
+      <div class="dashboard-actions">
+        <button id="class-chart-home" class="small-button" type="button">Home</button>
+      </div>
+    </section>
+
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
       <h2 id="dashboard-heading">Points dashboard</h2>
       <p class="intro">Welcome, Avrami administrator.</p>
@@ -493,6 +562,7 @@
       <div class="dashboard-actions">
         <button id="save-names" class="small-button" type="button" hidden>Save changes</button>
         <button id="cancel-name-management" class="small-button" type="button" hidden>Cancel</button>
+        <button id="open-class-chart" class="small-button" type="button">Class chart</button>
         <button id="dashboard-home" class="small-button" type="button">Home</button>
       </div>
     </section>
@@ -511,14 +581,18 @@
     const loginSection = document.querySelector("#login-section");
     const homePage = document.querySelector("#home-page");
     const dashboard = document.querySelector("#dashboard");
+    const classChart = document.querySelector("#class-chart");
     const invalidPassword = document.querySelector("#invalid-password");
     const rosterBody = document.querySelector("#roster-body");
+    const classChartBody = document.querySelector("#class-chart-body");
     const rosterSearch = document.querySelector("#roster-search");
     const memberCount = document.querySelector("#member-count");
     const manageNamesButton = document.querySelector("#manage-names");
     const saveNamesButton = document.querySelector("#save-names");
     const cancelNameManagementButton = document.querySelector("#cancel-name-management");
     const openDashboard = document.querySelector("#open-dashboard");
+    const openClassChart = document.querySelector("#open-class-chart");
+    const classChartHome = document.querySelector("#class-chart-home");
     const dashboardHome = document.querySelector("#dashboard-home");
     let invalidPasswordTimer;
 
@@ -550,6 +624,7 @@
     ];
 
     let roster = loadRoster();
+    let tickCounts = loadTickCounts();
     let isManagingNames = false;
     saveRoster();
 
@@ -591,6 +666,81 @@
 
     function saveRoster() {
       localStorage.setItem("avramiRoster", JSON.stringify(roster));
+    }
+
+    function loadTickCounts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("avramiTickCounts") || "{}");
+        if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+
+        return Object.fromEntries(Object.entries(saved).map(([id, counts]) => [
+          id,
+          {
+            blue: Number.isSafeInteger(counts?.blue) && counts.blue >= 0 ? counts.blue : 0,
+            red: Number.isSafeInteger(counts?.red) && counts.red >= 0 ? counts.red : 0
+          }
+        ]));
+      } catch {
+        return {};
+      }
+    }
+
+    function saveTickCounts() {
+      localStorage.setItem("avramiTickCounts", JSON.stringify(tickCounts));
+    }
+
+    function renderClassChart() {
+      classChartBody.replaceChildren();
+
+      roster.forEach((person) => {
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        nameCell.textContent = person.name;
+
+        const pointsCell = document.createElement("td");
+        pointsCell.textContent = person.points;
+
+        const counts = tickCounts[person.id] || { blue: 0, red: 0 };
+        const blueCell = createTickCell(person, "blue", counts.blue);
+        const redCell = createTickCell(person, "red", counts.red);
+        row.append(nameCell, pointsCell, blueCell, redCell);
+        classChartBody.append(row);
+      });
+    }
+
+    function createTickCell(person, color, count) {
+      const cell = document.createElement("td");
+      cell.className = "chart-tick-cell";
+
+      const tickCount = document.createElement("span");
+      tickCount.className = "chart-tick-count";
+      tickCount.textContent = count;
+
+      const tickButton = document.createElement("button");
+      tickButton.type = "button";
+      tickButton.className = `tick-button ${color}`;
+      tickButton.textContent = "Give tick";
+      tickButton.disabled = person.points < 1;
+      tickButton.setAttribute(
+        "aria-label",
+        `Give ${color} tick to ${person.name}; deducts 1 point`
+      );
+      tickButton.addEventListener("click", () => giveTick(person.id, color));
+      cell.append(tickCount, tickButton);
+      return cell;
+    }
+
+    function giveTick(memberId, color) {
+      const member = roster.find((person) => person.id === memberId);
+      if (!member || member.points < 1) return;
+
+      member.points -= 1;
+      const counts = tickCounts[memberId] || { blue: 0, red: 0 };
+      counts[color] += 1;
+      tickCounts[memberId] = counts;
+      saveRoster();
+      saveTickCounts();
+      renderClassChart();
     }
 
     function renderRoster() {
@@ -757,7 +907,9 @@
 
     function showDashboard(manageNames = false) {
       homePage.classList.remove("active");
+      classChart.classList.remove("active");
       main.classList.remove("home-open");
+      main.classList.remove("class-chart-open");
       main.classList.add("dashboard-open");
       dashboard.classList.add("active");
       dashboard.focus();
@@ -768,6 +920,17 @@
       } else {
         renderRoster();
       }
+    }
+
+    function showClassChart() {
+      homePage.classList.remove("active");
+      dashboard.classList.remove("active");
+      main.classList.remove("home-open");
+      main.classList.remove("dashboard-open");
+      main.classList.add("class-chart-open");
+      classChart.classList.add("active");
+      renderClassChart();
+      classChart.focus();
     }
 
     manageNamesButton.addEventListener("click", () => showDashboard(true));
@@ -802,6 +965,16 @@
       showDashboard();
     });
 
+    openClassChart.addEventListener("click", showClassChart);
+
+    classChartHome.addEventListener("click", () => {
+      classChart.classList.remove("active");
+      main.classList.remove("class-chart-open");
+      main.classList.add("home-open");
+      homePage.classList.add("active");
+      homePage.focus();
+    });
+
     dashboardHome.addEventListener("click", () => {
       if (isManagingNames) {
         setNameManagementMode(false);
@@ -818,11 +991,13 @@
         setNameManagementMode(false);
       }
       dashboard.classList.remove("active");
+      classChart.classList.remove("active");
       homePage.classList.remove("active");
       sessionStorage.removeItem(signedInSessionKey);
       loginSection.hidden = false;
       main.classList.remove("home-open");
       main.classList.remove("dashboard-open");
+      main.classList.remove("class-chart-open");
       form.reset();
       form.elements.email.focus();
     }
