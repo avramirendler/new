@@ -342,6 +342,19 @@
       font: inherit;
     }
 
+    .seat-order-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .seat-move-button {
+      min-height: 30px;
+      padding: 0 7px;
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
     .inline-points-editor button {
       min-height: 34px;
       padding: 0 8px;
@@ -608,7 +621,6 @@
         </div>
         <div id="class-chart-body" class="seat-grid" role="list" aria-label="Student seats"></div>
         <div class="back-of-class">Back of class</div>
-        </table>
       </div>
       <div class="dashboard-actions">
         <button id="class-chart-home" class="small-button" type="button">Home</button>
@@ -617,7 +629,7 @@
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
       <h2 id="dashboard-heading">Points dashboard</h2>
-      <p class="intro">Welcome, Avrami administrator.</p>
+      <p class="intro">Welcome, Avrami administrator. In Manage, move students up or down to change their desk positions.</p>
       <div class="dashboard-grid">
         <div class="dashboard-card">
           <strong id="member-count">18</strong>
@@ -636,6 +648,7 @@
         <table>
           <thead>
             <tr>
+              <th>Seat</th>
               <th>Name</th>
               <th>Points</th>
               <th>Member ID</th>
@@ -713,6 +726,8 @@
     let roster = loadRoster();
     let tickCounts = loadTickCounts();
     let isManagingNames = false;
+    let managementOrder = null;
+    let managementDrafts = new Map();
     saveRoster();
 
     function generateMemberId(usedIds = new Set()) {
@@ -845,13 +860,19 @@
 
     function renderRoster() {
       const query = rosterSearch.value.trim().toLowerCase();
-      const visibleRoster = roster.filter((person) =>
+      const orderedRoster = isManagingNames && managementOrder
+        ? managementOrder.map((memberId) => roster.find((person) => person.id === memberId)).filter(Boolean)
+        : roster;
+      const visibleRoster = orderedRoster.filter((person) =>
         `${person.id} ${person.name}`.toLowerCase().includes(query)
       );
 
       rosterBody.replaceChildren();
       visibleRoster.forEach((person) => {
         const row = document.createElement("tr");
+
+        const seatCell = document.createElement("td");
+        seatCell.textContent = orderedRoster.indexOf(person) + 1;
 
         const numberCell = document.createElement("td");
         if (isManagingNames) {
@@ -862,7 +883,8 @@
           idInput.pattern = "[0-9]{6}";
           idInput.maxLength = 6;
           idInput.required = true;
-          idInput.value = person.id;
+          idInput.value = managementDrafts.get(String(person.id))?.id ?? String(person.id);
+          idInput.dataset.memberId = String(person.id);
           idInput.setAttribute("aria-label", `Member ID for ${person.name}`);
           numberCell.append(idInput);
         } else {
@@ -875,7 +897,7 @@
           nameInput.type = "text";
           nameInput.className = "participant-name-editor";
           nameInput.required = true;
-          nameInput.value = person.name;
+          nameInput.value = managementDrafts.get(String(person.id))?.name ?? person.name;
           nameInput.dataset.memberId = String(person.id);
           nameInput.setAttribute("aria-label", `Participant name for ${person.name}`);
           nameCell.append(nameInput);
@@ -893,7 +915,16 @@
 
         const actionsCell = document.createElement("td");
         actionsCell.className = "row-actions";
-        if (!isManagingNames) {
+        if (isManagingNames) {
+          const orderControls = document.createElement("div");
+          orderControls.className = "seat-order-controls";
+          const index = managementOrder.indexOf(person.id);
+          orderControls.append(
+            createSeatMoveButton(person, "up", index === 0),
+            createSeatMoveButton(person, "down", index === managementOrder.length - 1)
+          );
+          actionsCell.append(orderControls);
+        } else {
           const editButton = document.createElement("button");
           editButton.type = "button";
           editButton.className = "inline-edit-button";
@@ -903,15 +934,59 @@
           actionsCell.append(editButton);
         }
 
-        row.append(nameCell, pointsCell, numberCell, actionsCell);
+        row.append(seatCell, nameCell, pointsCell, numberCell, actionsCell);
         rosterBody.append(row);
       });
 
       memberCount.textContent = roster.length;
     }
 
+    function createSeatMoveButton(person, direction, disabled) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "seat-move-button";
+      button.textContent = direction === "up" ? "Move up" : "Move down";
+      button.disabled = disabled;
+      button.dataset.memberId = String(person.id);
+      button.dataset.direction = direction;
+      button.setAttribute(
+        "aria-label",
+        `Move ${person.name} ${direction === "up" ? "up" : "down"} one seat`
+      );
+      button.addEventListener("click", () => moveManagedMember(person.id, direction));
+      return button;
+    }
+
+    function captureManagementDrafts() {
+      rosterBody.querySelectorAll(".participant-name-editor").forEach((nameInput) => {
+        const memberId = nameInput.dataset.memberId;
+        const idInput = rosterBody.querySelector(
+          `.participant-id-editor[data-member-id="${memberId}"]`
+        );
+        if (idInput) {
+          managementDrafts.set(memberId, { name: nameInput.value, id: idInput.value });
+        }
+      });
+    }
+
+    function moveManagedMember(memberId, direction) {
+      captureManagementDrafts();
+      const fromIndex = managementOrder.indexOf(memberId);
+      const toIndex = fromIndex + (direction === "up" ? -1 : 1);
+      if (fromIndex < 0 || toIndex < 0 || toIndex >= managementOrder.length) return;
+
+      [managementOrder[fromIndex], managementOrder[toIndex]] =
+        [managementOrder[toIndex], managementOrder[fromIndex]];
+      renderRoster();
+      rosterBody.querySelector(
+        `.seat-move-button[data-member-id="${memberId}"][data-direction="${direction}"]`
+      )?.focus();
+    }
+
     function setNameManagementMode(enabled) {
       isManagingNames = enabled;
+      managementOrder = enabled ? roster.map((person) => person.id) : null;
+      managementDrafts.clear();
       rosterSearch.disabled = enabled;
       saveNamesButton.hidden = !enabled;
       cancelNameManagementButton.hidden = !enabled;
@@ -997,10 +1072,14 @@
         return;
       }
 
-      nameInputs.forEach((input, index) => {
-        roster[index].name = input.value.trim();
-        roster[index].id = Number(idInputs[index].value.trim());
+      const orderedRoster = managementOrder.map((memberId) =>
+        roster.find((person) => person.id === memberId)
+      );
+      orderedRoster.forEach((person, index) => {
+        person.name = nameInputs[index].value.trim();
+        person.id = Number(idInputs[index].value.trim());
       });
+      roster = orderedRoster;
       saveRoster();
       setNameManagementMode(false);
     });
