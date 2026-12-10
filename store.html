@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Store | Avrami</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #171717;
+      --paper: #f5f1e8;
+      --rule: #8b877c;
+      --accent: #7a2018;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    main {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 32px;
+      border-top: 6px solid var(--ink);
+      border-bottom: 3px double var(--ink);
+      background: #fbf9f4;
+      box-shadow: 0 12px 36px rgb(23 23 23 / 8%);
+    }
+
+    .masthead {
+      padding-bottom: 20px;
+      border-bottom: 3px double var(--ink);
+      text-align: center;
+    }
+
+    .edition {
+      margin: 0 0 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 12vw, 58px);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+    }
+
+    h2 {
+      margin: 24px 0 6px;
+      font-size: 28px;
+    }
+
+    .intro {
+      margin: 0 0 24px;
+      color: #4b4943;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 16px;
+      max-width: 420px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid var(--rule);
+      border-radius: 2px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input:focus-visible,
+    a:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    button {
+      min-height: 46px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 2px;
+      background: var(--ink);
+      color: #fff;
+      cursor: pointer;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      background: var(--accent);
+    }
+
+    button:disabled {
+      background: #777;
+      cursor: not-allowed;
+    }
+
+    .store-summary {
+      margin: 18px 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+    }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .reward-card {
+      display: flex;
+      min-height: 220px;
+      flex-direction: column;
+      padding: 16px;
+      border: 1px solid var(--rule);
+      background: #fff;
+    }
+
+    .reward-card h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    .reward-card p {
+      margin: 0 0 12px;
+      color: #4b4943;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .reward-card .reward-cost {
+      margin-top: auto;
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+    }
+
+    .reward-card button {
+      width: 100%;
+    }
+
+    #store-status {
+      min-height: 1.5em;
+      margin: 16px 0 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+    }
+
+    .page-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+    }
+
+    a {
+      color: var(--accent);
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 620px) {
+      body {
+        padding: 14px;
+      }
+
+      main {
+        padding: 24px 20px;
+      }
+
+      .reward-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .reward-card {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <p class="edition">Avrami Points</p>
+      <h1>Class Store</h1>
+    </header>
+
+    <section aria-labelledby="store-heading">
+      <h2 id="store-heading">Choose a reward</h2>
+      <p class="intro">Enter your six-digit member ID to see your points and redeem a sample classroom reward.</p>
+      <form id="store-form">
+        <label for="member-id">
+          Member ID
+          <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{6}" required>
+        </label>
+        <button type="submit">Open store</button>
+      </form>
+      <p id="store-status" role="status" aria-live="polite" hidden></p>
+
+      <div id="store-content" hidden>
+        <p id="member-summary" class="store-summary"></p>
+        <div id="reward-grid" class="reward-grid"></div>
+      </div>
+    </section>
+
+    <nav class="page-links" aria-label="Store navigation">
+      <a href="balance.html">Check balance</a>
+      <a href="index.html">Back to Home</a>
+    </nav>
+  </main>
+
+  <script>
+    const rewards = [
+      { name: "Choose the class warm-up", description: "Pick the next class warm-up activity.", cost: 10 },
+      { name: "Pick a class game", description: "Choose a game for a class break.", cost: 20 },
+      { name: "Choose your seat for a day", description: "Pick your seat for one school day.", cost: 30 }
+    ];
+    const storeForm = document.querySelector("#store-form");
+    const memberIdInput = document.querySelector("#member-id");
+    const storeContent = document.querySelector("#store-content");
+    const memberSummary = document.querySelector("#member-summary");
+    const rewardGrid = document.querySelector("#reward-grid");
+    const storeStatus = document.querySelector("#store-status");
+    let roster = [];
+    let selectedMember = null;
+
+    storeForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
+      selectedMember = roster.find((person) => Number(person.id) === Number(memberIdInput.value)) || null;
+
+      if (!selectedMember) {
+        storeContent.hidden = true;
+        storeStatus.textContent = "No member was found with that ID.";
+        storeStatus.hidden = false;
+        return;
+      }
+
+      storeStatus.hidden = true;
+      storeContent.hidden = false;
+      renderStore();
+    });
+
+    function renderStore() {
+      const points = Number(selectedMember.points) || 0;
+      memberSummary.textContent = `Welcome, ${selectedMember.name}. You have ${points} points.`;
+      rewardGrid.replaceChildren();
+
+      rewards.forEach((reward, index) => {
+        const card = document.createElement("article");
+        card.className = "reward-card";
+
+        const title = document.createElement("h3");
+        title.textContent = reward.name;
+        const description = document.createElement("p");
+        description.textContent = reward.description;
+        const cost = document.createElement("p");
+        cost.className = "reward-cost";
+        cost.textContent = `${reward.cost} points`;
+
+        const redeemButton = document.createElement("button");
+        redeemButton.type = "button";
+        redeemButton.textContent = "Redeem";
+        redeemButton.disabled = points < reward.cost;
+        redeemButton.dataset.rewardIndex = index;
+        redeemButton.addEventListener("click", () => redeemReward(index));
+
+        card.append(title, description, cost, redeemButton);
+        rewardGrid.append(card);
+      });
+    }
+
+    function redeemReward(rewardIndex) {
+      const reward = rewards[rewardIndex];
+      const points = Number(selectedMember?.points) || 0;
+      if (!selectedMember || points < reward.cost) return;
+      if (!window.confirm(`Redeem "${reward.name}" for ${reward.cost} points?`)) return;
+
+      const nextRoster = roster.map((person) =>
+        Number(person.id) === Number(selectedMember.id)
+          ? { ...person, points: points - reward.cost }
+          : person
+      );
+      localStorage.setItem("avramiRoster", JSON.stringify(nextRoster));
+      roster = nextRoster;
+      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMember.id));
+      renderStore();
+      storeStatus.textContent = `Redeemed: ${reward.name}.`;
+      storeStatus.hidden = false;
+    }
+
+    memberIdInput.addEventListener("input", () => {
+      storeContent.hidden = true;
+      storeStatus.hidden = true;
+      storeStatus.textContent = "";
+    });
+  </script>
+</body>
+</html>
