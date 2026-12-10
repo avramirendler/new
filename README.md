@@ -12,6 +12,6 @@ six columns and three rows, with the teacher below the desks. Each student
 earns one point per calendar day; points are granted at midnight while the admin
 page is open and catch up when it is opened again. Mark one kind of tick during
 the lesson, then review the pending ticks with Finish lesson before confirming
-the deductions. Pending ticks and balances are saved in the current browser. In
-Manage, use Move up and Move down to change desk positions, then save the
-changes.
+the deductions. Pending ticks and balances are saved in the current browser.
+Use the Class Chart button on Home or in Manage. In Manage, drag a student's
+handle to change desk positions, then save the changes.
