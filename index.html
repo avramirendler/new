@@ -257,11 +257,6 @@
       border: 1px solid var(--rule);
     }
 
-    .chart-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--rule);
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
@@ -361,22 +356,93 @@
       display: block;
     }
 
-    .chart-tick-cell {
-      min-width: 150px;
+    .classroom {
+      padding: 20px;
+      border: 1px solid #8a9b8a;
+      background: #e9eee7;
+    }
+
+    .teacher-area {
+      display: grid;
+      width: min(100%, 280px);
+      min-height: 64px;
+      margin: 0 auto 24px;
+      padding: 10px;
+      place-content: center;
+      border: 2px solid #6c513b;
+      background: #d7c5ae;
       text-align: center;
     }
 
-    .chart-tick-count {
+    .teacher-area span,
+    .back-of-class {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .teacher-area strong {
+      margin-top: 4px;
+    }
+
+    .seat-grid {
+      display: grid;
+      max-width: 900px;
+      margin: 0 auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .student-desk {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid #a9a69b;
+      border-radius: 4px;
+      background: #fff;
+      box-shadow: 0 3px 0 #c5c2b8;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .seat-number {
       display: block;
-      margin-bottom: 6px;
-      font-size: 18px;
+      margin-bottom: 8px;
+      color: #5b5b54;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .student-name {
+      min-height: 36px;
+      font-size: 14px;
       font-weight: 700;
     }
 
+    .student-points {
+      margin: 8px 0 10px;
+      color: #4b4943;
+      font-size: 12px;
+    }
+
+    .student-points strong {
+      color: var(--ink);
+      font-size: 17px;
+    }
+
+    .desk-ticks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
     .tick-button {
-      min-height: 34px;
-      padding: 0 10px;
-      font-size: 11px;
+      min-height: 36px;
+      padding: 0 4px;
+      font-size: 10px;
+      letter-spacing: 0;
     }
 
     .tick-button.blue {
@@ -390,6 +456,12 @@
     .tick-button:disabled {
       background: #777;
       cursor: not-allowed;
+    }
+
+    .back-of-class {
+      margin-top: 22px;
+      color: #4b594b;
+      text-align: center;
     }
 
     .dashboard-actions {
@@ -460,6 +532,25 @@
       .dashboard-grid {
         grid-template-columns: 1fr;
       }
+
+      .classroom {
+        padding: 12px;
+      }
+
+      .seat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .student-desk {
+        padding: 9px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .seat-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -510,17 +601,13 @@
     <section id="class-chart" class="class-chart" tabindex="-1" aria-labelledby="class-chart-heading">
       <h2 id="class-chart-heading">Class chart</h2>
       <p class="intro">Give a Blue or Red tick to deduct 1 point. Ticks and balances are saved in this browser.</p>
-      <div class="chart-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Points</th>
-              <th>Blue</th>
-              <th>Red</th>
-            </tr>
-          </thead>
-          <tbody id="class-chart-body"></tbody>
+      <div class="classroom" aria-label="Classroom seating chart">
+        <div class="teacher-area">
+          <span>Front of class</span>
+          <strong>Teacher</strong>
+        </div>
+        <div id="class-chart-body" class="seat-grid" role="list" aria-label="Student seats"></div>
+        <div class="back-of-class">Back of class</div>
         </table>
       </div>
       <div class="dashboard-actions">
@@ -692,42 +779,52 @@
     function renderClassChart() {
       classChartBody.replaceChildren();
 
-      roster.forEach((person) => {
-        const row = document.createElement("tr");
-        const nameCell = document.createElement("td");
-        nameCell.textContent = person.name;
-
-        const pointsCell = document.createElement("td");
-        pointsCell.textContent = person.points;
-
+      roster.forEach((person, index) => {
         const counts = tickCounts[person.id] || { blue: 0, red: 0 };
-        const blueCell = createTickCell(person, "blue", counts.blue);
-        const redCell = createTickCell(person, "red", counts.red);
-        row.append(nameCell, pointsCell, blueCell, redCell);
-        classChartBody.append(row);
+        const desk = document.createElement("article");
+        desk.className = "student-desk";
+        desk.setAttribute("role", "listitem");
+
+        const seatNumber = document.createElement("span");
+        seatNumber.className = "seat-number";
+        seatNumber.textContent = `Seat ${index + 1}`;
+
+        const name = document.createElement("div");
+        name.className = "student-name";
+        name.textContent = person.name;
+
+        const points = document.createElement("p");
+        points.className = "student-points";
+        points.append("Points: ");
+        const pointsValue = document.createElement("strong");
+        pointsValue.textContent = person.points;
+        points.append(pointsValue);
+
+        const ticks = document.createElement("div");
+        ticks.className = "desk-ticks";
+        ticks.append(
+          createTickButton(person, "blue", counts.blue),
+          createTickButton(person, "red", counts.red)
+        );
+        desk.append(seatNumber, name, points, ticks);
+        classChartBody.append(desk);
       });
     }
 
-    function createTickCell(person, color, count) {
-      const cell = document.createElement("td");
-      cell.className = "chart-tick-cell";
-
-      const tickCount = document.createElement("span");
-      tickCount.className = "chart-tick-count";
-      tickCount.textContent = count;
-
+    function createTickButton(person, color, count) {
       const tickButton = document.createElement("button");
       tickButton.type = "button";
       tickButton.className = `tick-button ${color}`;
-      tickButton.textContent = "Give tick";
+      tickButton.textContent = `${color === "blue" ? "Blue" : "Red"} · ${count}`;
       tickButton.disabled = person.points < 1;
+      tickButton.dataset.memberId = person.id;
+      tickButton.dataset.tickColor = color;
       tickButton.setAttribute(
         "aria-label",
         `Give ${color} tick to ${person.name}; deducts 1 point`
       );
       tickButton.addEventListener("click", () => giveTick(person.id, color));
-      cell.append(tickCount, tickButton);
-      return cell;
+      return tickButton;
     }
 
     function giveTick(memberId, color) {
@@ -741,6 +838,9 @@
       saveRoster();
       saveTickCounts();
       renderClassChart();
+      classChartBody.querySelector(
+        `[data-member-id="${memberId}"][data-tick-color="${color}"]`
+      )?.focus();
     }
 
     function renderRoster() {
