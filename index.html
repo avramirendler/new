@@ -342,27 +342,6 @@
       font: inherit;
     }
 
-    .seat-drag-handle {
-      min-height: 30px;
-      padding: 0 10px;
-      font-size: 10px;
-      letter-spacing: 0;
-      cursor: grab;
-    }
-
-    .seat-drag-handle:active {
-      cursor: grabbing;
-    }
-
-    .dragging {
-      opacity: 0.45;
-    }
-
-    .drop-target {
-      outline: 2px dashed var(--accent);
-      outline-offset: -3px;
-    }
-
     .inline-points-editor button {
       min-height: 34px;
       padding: 0 8px;
@@ -645,7 +624,7 @@
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
       <h2 id="dashboard-heading">Points dashboard</h2>
-      <p class="intro">Welcome, Avrami administrator. In Manage, drag a student's handle to change their desk position.</p>
+      <p class="intro">Welcome, Avrami administrator.</p>
       <div class="dashboard-grid">
         <div class="dashboard-card">
           <strong id="member-count">18</strong>
@@ -664,7 +643,6 @@
         <table>
           <thead>
             <tr>
-              <th>Seat</th>
               <th>Name</th>
               <th>Points</th>
               <th>Member ID</th>
@@ -678,7 +656,6 @@
       <div class="dashboard-actions">
         <button id="save-names" class="small-button" type="button" hidden>Save changes</button>
         <button id="cancel-name-management" class="small-button" type="button" hidden>Cancel</button>
-        <button id="manage-class-chart" class="small-button" type="button">Class chart</button>
         <button id="dashboard-home" class="small-button" type="button">Home</button>
       </div>
     </section>
@@ -712,15 +689,12 @@
     const cancelNameManagementButton = document.querySelector("#cancel-name-management");
     const openDashboard = document.querySelector("#open-dashboard");
     const openClassChart = document.querySelector("#open-class-chart");
-    const manageClassChartButton = document.querySelector("#manage-class-chart");
     const classChartHome = document.querySelector("#class-chart-home");
     const finishLessonButton = document.querySelector("#finish-lesson");
     const backToClassroomButton = document.querySelector("#back-to-classroom");
     const confirmFinishLessonButton = document.querySelector("#confirm-finish-lesson");
     const dashboardHome = document.querySelector("#dashboard-home");
     let invalidPasswordTimer;
-    let draggedMemberId = null;
-    let classChartReturn = "home";
 
     if (sessionStorage.getItem(signedInSessionKey) === "true") {
       loginSection.hidden = true;
@@ -752,8 +726,6 @@
     let roster = loadRoster();
     let pendingTicks = loadPendingTicks();
     let isManagingNames = false;
-    let managementOrder = null;
-    let managementDrafts = new Map();
     grantDailyPoints();
     saveRoster();
     scheduleDailyPointGrant();
@@ -879,11 +851,7 @@
     function renderClassChart() {
       classChartBody.replaceChildren();
 
-      const chartRoster = isManagingNames && managementOrder
-        ? managementOrder.map((memberId) => roster.find((person) => person.id === memberId)).filter(Boolean)
-        : roster;
-
-      chartRoster.forEach((person, index) => {
+      roster.forEach((person, index) => {
         const count = pendingTicks[person.id] || 0;
         const desk = document.createElement("article");
         desk.className = "student-desk";
@@ -895,7 +863,7 @@
 
         const name = document.createElement("div");
         name.className = "student-name";
-        name.textContent = managementDrafts.get(String(person.id))?.name ?? person.name;
+        name.textContent = person.name;
 
         const tickSummary = document.createElement("p");
         tickSummary.className = "pending-ticks";
@@ -1037,19 +1005,13 @@
 
     function renderRoster() {
       const query = rosterSearch.value.trim().toLowerCase();
-      const orderedRoster = isManagingNames && managementOrder
-        ? managementOrder.map((memberId) => roster.find((person) => person.id === memberId)).filter(Boolean)
-        : roster;
-      const visibleRoster = orderedRoster.filter((person) =>
+      const visibleRoster = roster.filter((person) =>
         `${person.id} ${person.name}`.toLowerCase().includes(query)
       );
 
       rosterBody.replaceChildren();
       visibleRoster.forEach((person) => {
         const row = document.createElement("tr");
-
-        const seatCell = document.createElement("td");
-        seatCell.textContent = orderedRoster.indexOf(person) + 1;
 
         const numberCell = document.createElement("td");
         if (isManagingNames) {
@@ -1060,7 +1022,7 @@
           idInput.pattern = "[0-9]{6}";
           idInput.maxLength = 6;
           idInput.required = true;
-          idInput.value = managementDrafts.get(String(person.id))?.id ?? String(person.id);
+          idInput.value = String(person.id);
           idInput.dataset.memberId = String(person.id);
           idInput.setAttribute("aria-label", `Member ID for ${person.name}`);
           numberCell.append(idInput);
@@ -1074,7 +1036,7 @@
           nameInput.type = "text";
           nameInput.className = "participant-name-editor";
           nameInput.required = true;
-          nameInput.value = managementDrafts.get(String(person.id))?.name ?? person.name;
+          nameInput.value = person.name;
           nameInput.dataset.memberId = String(person.id);
           nameInput.setAttribute("aria-label", `Participant name for ${person.name}`);
           nameCell.append(nameInput);
@@ -1093,26 +1055,7 @@
 
         const actionsCell = document.createElement("td");
         actionsCell.className = "row-actions";
-        if (isManagingNames) {
-          row.classList.add("draggable-seat-row");
-          actionsCell.append(createSeatDragHandle(person, row));
-          row.addEventListener("dragover", (event) => {
-            if (!draggedMemberId || draggedMemberId === String(person.id)) return;
-            event.preventDefault();
-            if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-            row.classList.add("drop-target");
-          });
-          row.addEventListener("dragleave", (event) => {
-            if (!row.contains(event.relatedTarget)) row.classList.remove("drop-target");
-          });
-          row.addEventListener("drop", (event) => {
-            event.preventDefault();
-            row.classList.remove("drop-target");
-            if (draggedMemberId && draggedMemberId !== String(person.id)) {
-              reorderManagedMember(draggedMemberId, String(person.id));
-            }
-          });
-        } else {
+        if (!isManagingNames) {
           const editButton = document.createElement("button");
           editButton.type = "button";
           editButton.className = "inline-edit-button";
@@ -1122,66 +1065,15 @@
           actionsCell.append(editButton);
         }
 
-        row.append(seatCell, nameCell, pointsCell, numberCell, actionsCell);
+        row.append(nameCell, pointsCell, numberCell, actionsCell);
         rosterBody.append(row);
       });
 
       memberCount.textContent = roster.length;
     }
 
-    function createSeatDragHandle(person, row) {
-      const handle = document.createElement("button");
-      handle.type = "button";
-      handle.className = "seat-drag-handle";
-      handle.textContent = "Drag";
-      handle.draggable = true;
-      handle.setAttribute("aria-label", `Drag ${person.name} to a different desk`);
-      handle.addEventListener("dragstart", (event) => {
-        captureManagementDrafts();
-        draggedMemberId = String(person.id);
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", draggedMemberId);
-        }
-        row.classList.add("dragging");
-      });
-      handle.addEventListener("dragend", () => {
-        draggedMemberId = null;
-        rosterBody.querySelectorAll("tr").forEach((item) => {
-          item.classList.remove("dragging", "drop-target");
-        });
-      });
-      return handle;
-    }
-
-    function captureManagementDrafts() {
-      rosterBody.querySelectorAll(".participant-name-editor").forEach((nameInput) => {
-        const memberId = nameInput.dataset.memberId;
-        const idInput = rosterBody.querySelector(
-          `.participant-id-editor[data-member-id="${memberId}"]`
-        );
-        if (idInput) {
-          managementDrafts.set(memberId, { name: nameInput.value, id: idInput.value });
-        }
-      });
-    }
-
-    function reorderManagedMember(sourceMemberId, targetMemberId) {
-      captureManagementDrafts();
-      const fromIndex = managementOrder.findIndex((memberId) => String(memberId) === sourceMemberId);
-      const targetIndex = managementOrder.findIndex((memberId) => String(memberId) === targetMemberId);
-      if (fromIndex < 0 || targetIndex < 0 || fromIndex === targetIndex) return;
-
-      [managementOrder[fromIndex], managementOrder[targetIndex]] =
-        [managementOrder[targetIndex], managementOrder[fromIndex]];
-      renderRoster();
-    }
-
     function setNameManagementMode(enabled) {
       isManagingNames = enabled;
-      managementOrder = enabled ? roster.map((person) => person.id) : null;
-      draggedMemberId = null;
-      managementDrafts.clear();
       rosterSearch.disabled = enabled;
       saveNamesButton.hidden = !enabled;
       cancelNameManagementButton.hidden = !enabled;
@@ -1287,14 +1179,10 @@
         return;
       }
 
-      const orderedRoster = managementOrder.map((memberId) =>
-        roster.find((person) => person.id === memberId)
-      );
-      orderedRoster.forEach((person, index) => {
-        person.name = nameInputs[index].value.trim();
-        person.id = Number(idInputs[index].value.trim());
+      nameInputs.forEach((input, index) => {
+        roster[index].name = input.value.trim();
+        roster[index].id = Number(idInputs[index].value.trim());
       });
-      roster = orderedRoster;
       saveRoster();
       setNameManagementMode(false);
     });
@@ -1316,12 +1204,7 @@
       }
     }
 
-    function showClassChart(returnTo = "home") {
-      if (isManagingNames) captureManagementDrafts();
-      classChartReturn = returnTo;
-      classChartHome.textContent = returnTo === "dashboard"
-        ? (isManagingNames ? "Back to Manage" : "Back to dashboard")
-        : "Home";
+    function showClassChart() {
       homePage.classList.remove("active");
       dashboard.classList.remove("active");
       main.classList.remove("home-open");
@@ -1366,8 +1249,7 @@
       showDashboard();
     });
 
-    openClassChart.addEventListener("click", () => showClassChart("home"));
-    manageClassChartButton.addEventListener("click", () => showClassChart("dashboard"));
+    openClassChart.addEventListener("click", showClassChart);
 
     finishLessonButton.addEventListener("click", () => {
       renderLessonReview();
@@ -1387,14 +1269,6 @@
     classChartHome.addEventListener("click", () => {
       classChart.classList.remove("active");
       main.classList.remove("class-chart-open");
-      if (classChartReturn === "dashboard") {
-        main.classList.add("dashboard-open");
-        dashboard.classList.add("active");
-        refreshRosterPointDisplays();
-        dashboard.focus();
-        return;
-      }
-
       main.classList.add("home-open");
       homePage.classList.add("active");
       homePage.focus();

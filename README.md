@@ -13,5 +13,5 @@ earns one point per calendar day; points are granted at midnight while the admin
 page is open and catch up when it is opened again. Mark one kind of tick during
 the lesson, then review the pending ticks with Finish lesson before confirming
 the deductions. Pending ticks and balances are saved in the current browser.
-Use the Class Chart button on Home or in Manage. In Manage, drag a student's
-handle to change desk positions, then save the changes.
+Open the chart from the Class Chart button on Home. Manage is for editing student
+names and IDs; it does not change desk positions.
