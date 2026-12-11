@@ -7,10 +7,13 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #171717;
-      --paper: #f5f1e8;
-      --rule: #8b877c;
-      --accent: #7a2018;
+      --ink: #1c2938;
+      --muted: #6b706f;
+      --paper: #f5f1e7;
+      --panel: #fffefa;
+      --rule: #e3dcc9;
+      --gold: #927217;
+      --green: #277347;
     }
 
     * {
@@ -20,142 +23,290 @@
     body {
       min-height: 100vh;
       margin: 0;
-      padding: 24px;
+      padding: 34px clamp(16px, 4vw, 64px);
       background: var(--paper);
       color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
     main {
-      width: min(100%, 760px);
+      width: min(100%, 1600px);
       margin: 0 auto;
-      padding: 32px;
-      border-top: 6px solid var(--ink);
-      border-bottom: 3px double var(--ink);
-      background: #fbf9f4;
-      box-shadow: 0 12px 36px rgb(23 23 23 / 8%);
     }
 
     .masthead {
-      padding-bottom: 20px;
-      border-bottom: 3px double var(--ink);
-      text-align: center;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 0 0 22px;
+      padding: 0 4px;
     }
 
     .edition {
-      margin: 0 0 12px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 11px;
+      margin: 0 0 5px;
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(42px, 12vw, 58px);
-      font-weight: 900;
-      line-height: 0.95;
-      letter-spacing: -0.055em;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.04em;
     }
 
-    h2 {
-      margin: 24px 0 6px;
-      font-size: 28px;
+    .masthead-links {
+      display: flex;
+      gap: 18px;
     }
 
-    .intro {
-      margin: 0 0 24px;
-      color: #4b4943;
-      font-size: 15px;
-      line-height: 1.5;
+    .scan-panel,
+    .customer-summary,
+    .store-tools,
+    .reward-panel,
+    .store-footer {
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgb(57 48 26 / 7%);
     }
 
     form {
       display: grid;
-      gap: 16px;
-      max-width: 420px;
+      gap: 12px;
     }
 
     label {
-      display: grid;
-      gap: 7px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 13px;
+      color: #536071;
+      font-size: 15px;
       font-weight: 700;
     }
 
     input {
       width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid var(--rule);
-      border-radius: 2px;
-      background: #fff;
+      min-height: 76px;
+      padding: 16px 22px;
+      border: 2px solid #d6c99f;
+      border-radius: 16px;
+      background: #fbf8ef;
       color: var(--ink);
-      font: inherit;
+      font: 24px/1.3 "Courier New", monospace;
+    }
+
+    input::placeholder {
+      color: #77766f;
     }
 
     input:focus-visible,
     a:focus-visible,
     button:focus-visible {
-      outline: 3px solid var(--accent);
+      outline: 3px solid var(--gold);
       outline-offset: 3px;
     }
 
+    .scan-panel {
+      padding: 24px;
+    }
+
+    .scan-panel form {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+
+    .scan-panel label {
+      grid-column: 1 / -1;
+    }
+
     button {
-      min-height: 46px;
-      padding: 0 14px;
-      border: 0;
-      border-radius: 2px;
-      background: var(--ink);
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: var(--gold);
       color: #fff;
       cursor: pointer;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 13px;
+      font: inherit;
+      font-size: 14px;
       font-weight: 700;
+    }
+
+    button:hover {
+      filter: brightness(0.94);
+    }
+
+    button:disabled {
+      background: #a9a69d;
+      cursor: not-allowed;
+    }
+
+    .customer-summary {
+      display: grid;
+      grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(120px, 1fr));
+      align-items: center;
+      gap: 18px;
+      margin-top: 22px;
+      padding: 18px 24px;
+    }
+
+    .customer-identity {
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .avatar {
+      display: grid;
+      width: 76px;
+      height: 76px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 18px;
+      background: #e8dfc7;
+      color: var(--gold);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .identity-label,
+    .store-summary {
+      margin: 0;
+    }
+
+    .identity-label {
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .store-summary {
+      overflow-wrap: anywhere;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 800;
+    }
+
+    .summary-stat {
+      display: grid;
+      min-height: 92px;
+      align-content: center;
+      justify-items: center;
+      gap: 4px;
+      border-left: 1px solid var(--rule);
+      text-align: center;
+    }
+
+    .summary-stat span {
+      color: #66717d;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .summary-stat strong {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1;
+    }
+
+    .summary-stat small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary-stat.available strong {
+      color: var(--green);
+    }
+
+    .store-workspace {
+      display: grid;
+      grid-template-columns: minmax(230px, 0.8fr) minmax(0, 2fr);
+      align-items: start;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .store-tools,
+    .reward-panel {
+      padding: 24px;
+    }
+
+    .store-tools h2,
+    .reward-panel h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .store-tools p,
+    .reward-panel .intro {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    .store-tools {
+      display: grid;
+      gap: 18px;
+    }
+
+    .tool-note {
+      padding: 18px;
+      border: 1px dashed #d9d2bf;
+      border-radius: 14px;
+      background: #fdfbf5;
+    }
+
+    .tool-note strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--gold);
+      font-size: 13px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
-    button:hover {
-      background: var(--accent);
+    .secondary-button {
+      border-color: var(--rule);
+      background: transparent;
+      color: var(--ink);
     }
 
-    button:disabled {
-      background: #777;
-      cursor: not-allowed;
+    .secondary-button:hover {
+      background: #f7f3e9;
     }
 
-    .store-summary {
-      margin: 18px 0;
-      font-family: Arial, Helvetica, sans-serif;
-      font-weight: 700;
+    .reward-panel .intro {
+      margin: 0 0 20px;
     }
 
     .reward-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
     }
 
     .reward-card {
       display: flex;
-      min-height: 220px;
+      min-height: 225px;
       flex-direction: column;
-      padding: 16px;
+      padding: 20px;
       border: 1px solid var(--rule);
-      background: #fff;
+      border-radius: 16px;
+      background: #fffefa;
     }
 
     .reward-card h3 {
-      margin: 0 0 10px;
-      font-size: 20px;
+      margin: 0 0 12px;
+      font-size: 19px;
     }
 
     .reward-card p {
-      margin: 0 0 12px;
-      color: #4b4943;
+      margin: 0 0 14px;
+      color: var(--muted);
       font-size: 14px;
       line-height: 1.45;
     }
@@ -163,42 +314,138 @@
     .reward-card .reward-cost {
       margin-top: auto;
       color: var(--ink);
-      font-family: Arial, Helvetica, sans-serif;
       font-weight: 700;
     }
 
     .reward-card button {
       width: 100%;
+      margin-top: 12px;
     }
 
     #store-status {
-      min-height: 1.5em;
-      margin: 16px 0 0;
-      font-family: Arial, Helvetica, sans-serif;
+      margin: 14px 0 0;
+      color: var(--green);
       font-weight: 700;
     }
 
-    .page-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-top: 24px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 13px;
+    #store-status[hidden] {
+      display: none;
+    }
+
+    #store-status.is-error {
+      color: #985044;
+    }
+
+    .store-footer {
+      margin-top: 22px;
+      padding: 18px 22px;
+    }
+
+    .store-footer p {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+
+    .store-actions {
+      display: grid;
+      grid-template-columns: minmax(190px, auto) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .store-actions button {
+      min-height: 62px;
+      font-size: 17px;
+    }
+
+    .print-button {
+      font-size: 19px !important;
     }
 
     a {
-      color: var(--accent);
+      color: var(--gold);
       text-underline-offset: 3px;
     }
 
-    @media (max-width: 620px) {
-      body {
-        padding: 14px;
+    @media (max-width: 850px) {
+      .customer-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
-      main {
-        padding: 24px 20px;
+      .customer-identity {
+        grid-column: 1 / -1;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .summary-stat:nth-child(2) {
+        border-left: 0;
+      }
+
+      .store-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 18px 12px;
+      }
+
+      .masthead {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .masthead-links {
+        font-size: 14px;
+      }
+
+      .scan-panel,
+      .store-tools,
+      .reward-panel {
+        padding: 18px;
+      }
+
+      .scan-panel form {
+        grid-template-columns: 1fr;
+      }
+
+      .scan-panel label {
+        grid-column: auto;
+      }
+
+      input {
+        min-height: 62px;
+        padding: 14px;
+        font-size: 19px;
+      }
+
+      .customer-summary {
+        gap: 8px;
+        padding: 16px 10px;
+      }
+
+      .customer-identity {
+        padding: 0 6px 14px;
+      }
+
+      .avatar {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        font-size: 20px;
+      }
+
+      .summary-stat {
+        min-height: 78px;
+      }
+
+      .summary-stat span {
+        font-size: 10px;
+      }
+
+      .summary-stat small {
+        font-size: 11px;
       }
 
       .reward-grid {
@@ -206,7 +453,33 @@
       }
 
       .reward-card {
-        min-height: 0;
+        min-height: 190px;
+      }
+
+      .store-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+
+      .masthead,
+      .scan-panel,
+      .store-workspace,
+      .store-footer,
+      #store-status {
+        display: none !important;
+      }
+
+      .customer-summary {
+        display: grid !important;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
       }
     }
   </style>
@@ -214,32 +487,80 @@
 <body>
   <main>
     <header class="masthead">
-      <p class="edition">Avrami Points</p>
-      <h1>Class Store</h1>
+      <div>
+        <p class="edition">Avrami Points</p>
+        <h1>Class Store</h1>
+      </div>
+      <nav class="masthead-links" aria-label="Store navigation">
+        <a href="balance.html">Check balance</a>
+        <a href="index.html">Home</a>
+      </nav>
     </header>
 
-    <section aria-labelledby="store-heading">
-      <h2 id="store-heading">Choose a reward</h2>
-      <p class="intro">Enter your six-digit member ID to see your points and redeem a sample classroom reward.</p>
+    <section class="scan-panel" aria-label="Find a member">
       <form id="store-form">
         <label for="member-id">
-          Member ID
-          <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{6}" required>
+          Scan or enter a six-digit member ID
         </label>
-        <button type="submit">Open store</button>
+        <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="Scan or type a member ID…" required>
+        <button type="submit">Find member</button>
       </form>
       <p id="store-status" role="status" aria-live="polite" hidden></p>
-
-      <div id="store-content" hidden>
-        <p id="member-summary" class="store-summary"></p>
-        <div id="reward-grid" class="reward-grid"></div>
-      </div>
     </section>
 
-    <nav class="page-links" aria-label="Store navigation">
-      <a href="balance.html">Check balance</a>
-      <a href="index.html">Back to Home</a>
-    </nav>
+    <div id="store-content" hidden>
+      <section class="customer-summary" aria-label="Customer points summary">
+        <div class="customer-identity">
+          <div id="customer-avatar" class="avatar" aria-hidden="true"></div>
+          <div>
+            <p class="identity-label">Customer</p>
+            <p id="member-summary" class="store-summary"></p>
+          </div>
+        </div>
+        <div class="summary-stat">
+          <span>HAS</span>
+          <strong id="balance-has">0</strong>
+          <small>Points</small>
+        </div>
+        <div class="summary-stat">
+          <span>OPTIONS</span>
+          <strong id="reward-count">0</strong>
+          <small>Rewards</small>
+        </div>
+        <div class="summary-stat available">
+          <span>LEFT</span>
+          <strong id="balance-left">0</strong>
+          <small>Points</small>
+        </div>
+      </section>
+
+      <div class="store-workspace">
+        <aside class="store-tools" aria-label="Redemption information">
+          <div>
+            <h2>Redeem points</h2>
+            <p>Choose a classroom reward. Confirm the redemption to deduct its points from the member's balance.</p>
+          </div>
+          <div class="tool-note">
+            <strong>Good to know</strong>
+            <p>Each reward shows its point cost. Rewards you cannot afford are disabled.</p>
+          </div>
+        </aside>
+
+        <section class="reward-panel" aria-labelledby="store-heading">
+          <h2 id="store-heading">Available rewards</h2>
+          <p class="intro">Pick a reward to redeem with points.</p>
+          <div id="reward-grid" class="reward-grid"></div>
+        </section>
+      </div>
+
+      <footer class="store-footer">
+        <p>Not redeeming? Print the member's balance, or scan the next customer.</p>
+        <div class="store-actions">
+          <button id="next-customer" class="secondary-button" type="button">Next customer</button>
+          <button id="print-balance" class="print-button" type="button">Print balance</button>
+        </div>
+      </footer>
+    </div>
   </main>
 
   <script>
@@ -252,8 +573,14 @@
     const memberIdInput = document.querySelector("#member-id");
     const storeContent = document.querySelector("#store-content");
     const memberSummary = document.querySelector("#member-summary");
+    const customerAvatar = document.querySelector("#customer-avatar");
+    const balanceHas = document.querySelector("#balance-has");
+    const rewardCount = document.querySelector("#reward-count");
+    const balanceLeft = document.querySelector("#balance-left");
     const rewardGrid = document.querySelector("#reward-grid");
     const storeStatus = document.querySelector("#store-status");
+    const nextCustomerButton = document.querySelector("#next-customer");
+    const printBalanceButton = document.querySelector("#print-balance");
     let roster = [];
     let selectedMember = null;
 
@@ -265,10 +592,12 @@
       if (!selectedMember) {
         storeContent.hidden = true;
         storeStatus.textContent = "No member was found with that ID.";
+        storeStatus.classList.add("is-error");
         storeStatus.hidden = false;
         return;
       }
 
+      storeStatus.classList.remove("is-error");
       storeStatus.hidden = true;
       storeContent.hidden = false;
       renderStore();
@@ -276,7 +605,17 @@
 
     function renderStore() {
       const points = Number(selectedMember.points) || 0;
-      memberSummary.textContent = `Welcome, ${selectedMember.name}. You have ${points} points.`;
+      memberSummary.textContent = selectedMember.name;
+      customerAvatar.textContent = selectedMember.name
+        .split(/[ ,]+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase();
+      balanceHas.textContent = points;
+      rewardCount.textContent = rewards.length;
+      balanceLeft.textContent = points;
       rewardGrid.replaceChildren();
 
       rewards.forEach((reward, index) => {
@@ -319,13 +658,29 @@
       selectedMember = roster.find((person) => Number(person.id) === Number(selectedMember.id));
       renderStore();
       storeStatus.textContent = `Redeemed: ${reward.name}.`;
+      storeStatus.classList.remove("is-error");
       storeStatus.hidden = false;
     }
+
+    nextCustomerButton.addEventListener("click", () => {
+      selectedMember = null;
+      storeContent.hidden = true;
+      storeStatus.hidden = true;
+      storeStatus.textContent = "";
+      storeStatus.classList.remove("is-error");
+      storeForm.reset();
+      memberIdInput.focus();
+    });
+
+    printBalanceButton.addEventListener("click", () => {
+      window.print();
+    });
 
     memberIdInput.addEventListener("input", () => {
       storeContent.hidden = true;
       storeStatus.hidden = true;
       storeStatus.textContent = "";
+      storeStatus.classList.remove("is-error");
     });
   </script>
 </body>
