@@ -15,7 +15,6 @@ the deductions. Pending ticks and balances are saved in the current browser.
 Open the chart from the Class Chart button on Home. Manage is for editing student
 names and IDs; it does not change desk positions.
 
-Entering 5458 on the balance page opens the Class Store. Members can redeem listed rewards by member ID;
-redemptions subtract points from the roster stored in that browser.
-Store redemptions are recorded per member and appear in the admin dashboard's member details. Phone numbers
-and addresses are not collected.
+Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
+the purchase; points are deducted and purchase history is saved per member in that browser. History appears
+in the admin dashboard's member details. Phone numbers and addresses are not collected.

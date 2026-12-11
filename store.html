@@ -257,20 +257,106 @@
       gap: 18px;
     }
 
-    .tool-note {
-      padding: 18px;
-      border: 1px solid var(--ink);
-      border-radius: 0;
-      background: #fff;
+    .cart-intro {
+      margin: 0;
     }
 
-    .tool-note strong {
+    .cart-empty {
+      padding: 18px;
+      border: 1px solid var(--ink);
+      text-align: center;
+    }
+
+    .cart-empty[hidden] {
+      display: none;
+    }
+
+    .cart-items {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--ink);
+    }
+
+    .cart-item strong,
+    .cart-item small {
       display: block;
-      margin-bottom: 7px;
-      color: var(--accent);
+    }
+
+    .cart-item small {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .cart-item-actions {
+      display: grid;
+      justify-items: end;
+      gap: 6px;
+    }
+
+    .cart-line-total {
       font-size: 13px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .cart-quantity-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cart-quantity-button {
+      width: 30px;
+      min-height: 30px;
+      padding: 0;
+      border: 1px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .cart-quantity-button:hover {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .cart-quantity-button:disabled:hover {
+      background: #ddd;
+      color: #555;
+    }
+
+    .cart-quantity {
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 12px 0;
+      border-top: 2px solid var(--ink);
+      font-weight: 700;
+    }
+
+    .cart-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .secondary-button {
@@ -530,9 +616,9 @@
           <small>Points</small>
         </div>
         <div class="summary-stat">
-          <span>OPTIONS</span>
-          <strong id="reward-count">0</strong>
-          <small>Rewards</small>
+          <span>IN CART</span>
+          <strong id="cart-count">0</strong>
+          <small>Items</small>
         </div>
         <div class="summary-stat available">
           <span>LEFT</span>
@@ -542,20 +628,19 @@
       </section>
 
       <div class="store-workspace">
-        <aside class="store-tools" aria-label="Redemption information">
-          <div>
-            <h2>Redeem points</h2>
-            <p>Choose a classroom reward. Confirm the redemption to deduct its points from the member's balance.</p>
-          </div>
-          <div class="tool-note">
-            <strong>Good to know</strong>
-            <p>Each reward shows its point cost. Rewards you cannot afford are disabled.</p>
-          </div>
+        <aside class="store-tools" aria-labelledby="cart-heading">
+          <h2 id="cart-heading">Cart</h2>
+          <p class="cart-intro">Add rewards here, then confirm to purchase.</p>
+          <p id="cart-empty" class="cart-empty">Your cart is empty.</p>
+          <ol id="cart-items" class="cart-items" aria-live="polite"></ol>
+          <p class="cart-total"><span>Total</span><strong id="cart-total">0 points</strong></p>
+          <button id="confirm-purchase" type="button" disabled>Confirm purchase</button>
+          <p class="cart-note">Points are deducted only after you confirm.</p>
         </aside>
 
         <section class="reward-panel" aria-labelledby="store-heading">
           <h2 id="store-heading">Available rewards</h2>
-          <p class="intro">Pick a reward to redeem with points.</p>
+          <p class="intro">Add rewards to your cart. You can review them before confirming.</p>
           <div id="reward-grid" class="reward-grid"></div>
         </section>
       </div>
@@ -582,19 +667,25 @@
     const memberSummary = document.querySelector("#member-summary");
     const customerAvatar = document.querySelector("#customer-avatar");
     const balanceHas = document.querySelector("#balance-has");
-    const rewardCount = document.querySelector("#reward-count");
+    const cartCountDisplay = document.querySelector("#cart-count");
     const balanceLeft = document.querySelector("#balance-left");
     const rewardGrid = document.querySelector("#reward-grid");
     const storeStatus = document.querySelector("#store-status");
+    const cartEmpty = document.querySelector("#cart-empty");
+    const cartItems = document.querySelector("#cart-items");
+    const cartTotalDisplay = document.querySelector("#cart-total");
+    const confirmPurchaseButton = document.querySelector("#confirm-purchase");
     const nextCustomerButton = document.querySelector("#next-customer");
     const printBalanceButton = document.querySelector("#print-balance");
     let roster = [];
     let selectedMember = null;
+    let cart = [];
 
     storeForm.addEventListener("submit", (event) => {
       event.preventDefault();
       roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
       selectedMember = roster.find((person) => Number(person.id) === Number(memberIdInput.value)) || null;
+      cart = [];
 
       if (!selectedMember) {
         storeContent.hidden = true;
@@ -621,8 +712,7 @@
         .join("")
         .toUpperCase();
       balanceHas.textContent = points;
-      rewardCount.textContent = rewards.length;
-      balanceLeft.textContent = points;
+      renderCart(points);
       rewardGrid.replaceChildren();
 
       rewards.forEach((reward, index) => {
@@ -637,51 +727,179 @@
         cost.className = "reward-cost";
         cost.textContent = `${reward.cost} points`;
 
-        const redeemButton = document.createElement("button");
-        redeemButton.type = "button";
-        redeemButton.textContent = "Redeem";
-        redeemButton.disabled = points < reward.cost;
-        redeemButton.dataset.rewardIndex = index;
-        redeemButton.addEventListener("click", () => redeemReward(index));
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.textContent = "Add to cart";
+        addButton.disabled = getCartTotal() + reward.cost > points;
+        addButton.dataset.rewardIndex = index;
+        addButton.addEventListener("click", () => addToCart(index));
 
-        card.append(title, description, cost, redeemButton);
+        card.append(title, description, cost, addButton);
         rewardGrid.append(card);
       });
     }
 
-    function redeemReward(rewardIndex) {
+    function getCartTotal() {
+      return cart.reduce((total, item) => {
+        return total + rewards[item.rewardIndex].cost * item.quantity;
+      }, 0);
+    }
+
+    function getCartItemCount() {
+      return cart.reduce((count, item) => count + item.quantity, 0);
+    }
+
+    function renderCart(points = Number(selectedMember?.points) || 0) {
+      const total = getCartTotal();
+      cartCountDisplay.textContent = getCartItemCount();
+      balanceLeft.textContent = points - total;
+      cartTotalDisplay.textContent = `${total} points`;
+      cartEmpty.hidden = cart.length > 0;
+      confirmPurchaseButton.disabled = cart.length === 0 || total > points;
+      cartItems.replaceChildren();
+
+      cart.forEach((item) => {
+        const reward = rewards[item.rewardIndex];
+        const row = document.createElement("li");
+        row.className = "cart-item";
+
+        const description = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = reward.name;
+        const unitCost = document.createElement("small");
+        unitCost.textContent = `${item.quantity} × ${reward.cost} points`;
+        description.append(name, unitCost);
+
+        const actions = document.createElement("div");
+        actions.className = "cart-item-actions";
+        const lineTotal = document.createElement("span");
+        lineTotal.className = "cart-line-total";
+        lineTotal.textContent = `${item.quantity * reward.cost} points`;
+
+        const quantityControls = document.createElement("div");
+        quantityControls.className = "cart-quantity-controls";
+        const removeOneButton = document.createElement("button");
+        removeOneButton.type = "button";
+        removeOneButton.className = "cart-quantity-button";
+        removeOneButton.textContent = "−";
+        removeOneButton.setAttribute("aria-label", `Remove one ${reward.name}`);
+        removeOneButton.addEventListener("click", () => changeCartQuantity(item.rewardIndex, -1));
+
+        const quantity = document.createElement("span");
+        quantity.className = "cart-quantity";
+        quantity.textContent = item.quantity;
+
+        const addOneButton = document.createElement("button");
+        addOneButton.type = "button";
+        addOneButton.className = "cart-quantity-button";
+        addOneButton.textContent = "+";
+        addOneButton.disabled = total + reward.cost > points;
+        addOneButton.setAttribute("aria-label", `Add one ${reward.name}`);
+        addOneButton.addEventListener("click", () => changeCartQuantity(item.rewardIndex, 1));
+
+        quantityControls.append(removeOneButton, quantity, addOneButton);
+        actions.append(lineTotal, quantityControls);
+        row.append(description, actions);
+        cartItems.append(row);
+      });
+    }
+
+    function addToCart(rewardIndex) {
       const reward = rewards[rewardIndex];
       const points = Number(selectedMember?.points) || 0;
-      if (!selectedMember || points < reward.cost) return;
-      if (!window.confirm(`Redeem "${reward.name}" for ${reward.cost} points?`)) return;
+      if (!selectedMember || getCartTotal() + reward.cost > points) return;
+
+      const existingItem = cart.find((item) => item.rewardIndex === rewardIndex);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ rewardIndex, quantity: 1 });
+      }
+
+      storeStatus.hidden = true;
+      renderStore();
+    }
+
+    function changeCartQuantity(rewardIndex, change) {
+      const item = cart.find((cartItem) => cartItem.rewardIndex === rewardIndex);
+      if (!item) return;
+
+      const nextQuantity = item.quantity + change;
+      if (nextQuantity < 0) return;
+      const reward = rewards[rewardIndex];
+      if (change > 0 && getCartTotal() + reward.cost > (Number(selectedMember?.points) || 0)) return;
+
+      if (nextQuantity === 0) {
+        cart = cart.filter((cartItem) => cartItem.rewardIndex !== rewardIndex);
+      } else {
+        item.quantity = nextQuantity;
+      }
+      storeStatus.hidden = true;
+      renderStore();
+    }
+
+    function confirmPurchase() {
+      const total = getCartTotal();
+      const itemCount = getCartItemCount();
+      if (!selectedMember || itemCount === 0) return;
+
+      const selectedMemberId = selectedMember.id;
+      roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
+      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMemberId)) || null;
+      if (!selectedMember) {
+        cart = [];
+        storeContent.hidden = true;
+        storeStatus.textContent = "Member not found. Scan the member ID again.";
+        storeStatus.classList.add("is-error");
+        storeStatus.hidden = false;
+        return;
+      }
+
+      const points = Number(selectedMember.points) || 0;
+      if (total > points) {
+        renderStore();
+        storeStatus.textContent = "The balance changed. Adjust the cart before confirming.";
+        storeStatus.classList.add("is-error");
+        storeStatus.hidden = false;
+        return;
+      }
+
+      const purchasedAt = new Date().toISOString();
+      const purchases = cart.flatMap((item) =>
+        Array.from({ length: item.quantity }, () => ({
+          reward: rewards[item.rewardIndex].name,
+          cost: rewards[item.rewardIndex].cost,
+          purchasedAt
+        }))
+      );
 
       const nextRoster = roster.map((person) =>
-        Number(person.id) === Number(selectedMember.id)
+        Number(person.id) === Number(selectedMemberId)
           ? {
             ...person,
-            points: points - reward.cost,
+            points: points - total,
             purchases: [
               ...(Array.isArray(person.purchases) ? person.purchases : []),
-              {
-                reward: reward.name,
-                cost: reward.cost,
-                purchasedAt: new Date().toISOString()
-              }
+              ...purchases
             ]
           }
           : person
       );
       localStorage.setItem("avramiRoster", JSON.stringify(nextRoster));
       roster = nextRoster;
-      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMember.id));
+      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMemberId));
+      cart = [];
       renderStore();
-      storeStatus.textContent = `Redeemed: ${reward.name}.`;
+      storeStatus.textContent = `Purchase confirmed: ${itemCount} item${itemCount === 1 ? "" : "s"} for ${total} points.`;
       storeStatus.classList.remove("is-error");
       storeStatus.hidden = false;
     }
 
+    confirmPurchaseButton.addEventListener("click", confirmPurchase);
+
     nextCustomerButton.addEventListener("click", () => {
       selectedMember = null;
+      cart = [];
       storeContent.hidden = true;
       storeStatus.hidden = true;
       storeStatus.textContent = "";
@@ -695,6 +913,8 @@
     });
 
     memberIdInput.addEventListener("input", () => {
+      selectedMember = null;
+      cart = [];
       storeContent.hidden = true;
       storeStatus.hidden = true;
       storeStatus.textContent = "";
