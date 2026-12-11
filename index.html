@@ -424,64 +424,6 @@
       white-space: nowrap;
     }
 
-    .member-barcode-section {
-      padding-top: 18px;
-      border-top: 1px solid var(--rule);
-    }
-
-    .member-barcode-section h3 {
-      margin: 0 0 10px;
-      font-size: 18px;
-    }
-
-    .member-barcode-container {
-      padding: 10px;
-      border: 1px solid var(--rule);
-      background: #fff;
-    }
-
-    .member-barcode-svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      color: #000;
-    }
-
-    .member-barcode-help {
-      margin: 8px 0 0;
-      color: #4b4943;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 12px;
-    }
-
-    .barcode-sheet {
-      display: none;
-    }
-
-    .barcode-sheet-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .barcode-card {
-      padding: 16px;
-      border: 1px solid #171717;
-      break-inside: avoid;
-      text-align: center;
-    }
-
-    .barcode-card h2 {
-      margin: 0 0 8px;
-      font-size: 18px;
-    }
-
-    .barcode-card p {
-      margin: 0 0 8px;
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 13px;
-    }
-
     .inline-points-editor {
       display: flex;
       align-items: end;
@@ -673,15 +615,6 @@
         grid-template-columns: 1fr;
       }
 
-      .roster-toolbar {
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .roster-toolbar .small-button {
-        width: 100%;
-      }
-
       .classroom {
         padding: 12px;
       }
@@ -702,40 +635,6 @@
       }
     }
 
-    @media print {
-      body.printing-barcodes {
-        display: block;
-        min-height: auto;
-        padding: 0;
-        background: #fff;
-      }
-
-      body.printing-barcodes > main,
-      body.printing-barcodes > #member-details-dialog {
-        display: none !important;
-      }
-
-      body.printing-barcodes > .barcode-sheet {
-        display: block;
-        padding: 0.25in;
-      }
-
-      .barcode-sheet-grid {
-        gap: 0.18in;
-      }
-
-      .barcode-card {
-        padding: 0.12in;
-      }
-
-      .barcode-card h2 {
-        font-size: 14pt;
-      }
-
-      .barcode-card p {
-        font-size: 10pt;
-      }
-    }
   </style>
 </head>
 <body>
@@ -816,7 +715,6 @@
           Search participants
           <input id="roster-search" type="search" placeholder="Name or member ID">
         </label>
-        <button id="print-member-barcodes" class="small-button" type="button">Print all barcodes</button>
       </div>
 
       <div class="roster-wrap">
@@ -859,23 +757,12 @@
         <dd id="member-detail-points"></dd>
       </div>
     </dl>
-    <section class="member-barcode-section" aria-labelledby="member-barcode-heading">
-      <h3 id="member-barcode-heading">Member barcode</h3>
-      <div id="member-barcode-container" class="member-barcode-container"></div>
-      <p class="member-barcode-help">Scan this Code 39 barcode on the store page.</p>
-    </section>
     <section class="purchase-history-section" aria-labelledby="purchase-history-heading">
       <h3 id="purchase-history-heading">Purchase history</h3>
       <p id="empty-purchase-history" class="empty-purchase-history" hidden>No rewards purchased yet.</p>
       <ol id="purchase-history" class="purchase-history"></ol>
     </section>
   </dialog>
-
-  <section class="barcode-sheet" aria-labelledby="barcode-sheet-heading">
-    <h1 id="barcode-sheet-heading">Member barcodes</h1>
-    <p>Scan a member's Code 39 barcode at the Class Store.</p>
-    <div id="barcode-sheet-grid" class="barcode-sheet-grid"></div>
-  </section>
 
   <script>
     const signedInSessionKey = "avramiSignedIn";
@@ -905,9 +792,6 @@
     const memberDetailName = document.querySelector("#member-detail-name");
     const memberDetailId = document.querySelector("#member-detail-id");
     const memberDetailPoints = document.querySelector("#member-detail-points");
-    const memberBarcodeContainer = document.querySelector("#member-barcode-container");
-    const barcodeSheetGrid = document.querySelector("#barcode-sheet-grid");
-    const printMemberBarcodesButton = document.querySelector("#print-member-barcodes");
     const purchaseHistory = document.querySelector("#purchase-history");
     const emptyPurchaseHistory = document.querySelector("#empty-purchase-history");
     const defaultRoster = [
@@ -1304,9 +1188,8 @@
       if (!member) return;
 
       memberDetailName.textContent = member.name;
-      memberDetailId.textContent = formatMemberId(member.id);
+      memberDetailId.textContent = member.id;
       memberDetailPoints.textContent = `${member.points} points`;
-      memberBarcodeContainer.replaceChildren(createMemberBarcode(member.id));
       purchaseHistory.replaceChildren();
 
       const purchases = [...member.purchases].reverse();
@@ -1333,94 +1216,9 @@
       memberDetailsDialog.showModal();
     }
 
-    const code39Patterns = {
-      "0": "nnnwwnwnn",
-      "1": "wnnwnnnnw",
-      "2": "nnwwnnnnw",
-      "3": "wnwwnnnnn",
-      "4": "nnnwwnnnw",
-      "5": "wnnwwnnnn",
-      "6": "nnwwwnnnn",
-      "7": "nnnwnnwnw",
-      "8": "wnnwnnwnn",
-      "9": "nnwwnnwnn",
-      "*": "nwnnwnwnn"
-    };
-
-    function formatMemberId(memberId) {
-      return String(memberId).padStart(6, "0");
-    }
-
-    function createMemberBarcode(memberId) {
-      const namespace = "http://www.w3.org/2000/svg";
-      const barcode = document.createElementNS(namespace, "svg");
-      const moduleWidth = 2;
-      const quietZone = moduleWidth * 10;
-      const formattedMemberId = formatMemberId(memberId);
-      const characters = `*${formattedMemberId}*`;
-      let x = quietZone;
-
-      Array.from(characters).forEach((character, characterIndex) => {
-        const pattern = code39Patterns[character];
-        if (!pattern) {
-          throw new Error(`Unsupported character in member ID: ${character}`);
-        }
-
-        Array.from(pattern).forEach((width, elementIndex) => {
-          const barWidth = (width === "w" ? 3 : 1) * moduleWidth;
-          if (elementIndex % 2 === 0) {
-            const bar = document.createElementNS(namespace, "rect");
-            bar.setAttribute("x", x);
-            bar.setAttribute("y", 4);
-            bar.setAttribute("width", barWidth);
-            bar.setAttribute("height", 68);
-            bar.setAttribute("fill", "#000");
-            barcode.append(bar);
-          }
-          x += barWidth;
-        });
-
-        if (characterIndex < characters.length - 1) {
-          x += moduleWidth;
-        }
-      });
-
-      const barcodeWidth = x + quietZone;
-      barcode.setAttribute("class", "member-barcode-svg");
-      barcode.setAttribute("viewBox", `0 0 ${barcodeWidth} 100`);
-      barcode.setAttribute("role", "img");
-      barcode.setAttribute("aria-label", `Code 39 barcode for member ${formattedMemberId}`);
-
-      const digits = document.createElementNS(namespace, "text");
-      digits.setAttribute("x", barcodeWidth / 2);
-      digits.setAttribute("y", 92);
-      digits.setAttribute("fill", "#000");
-      digits.setAttribute("font-family", "Arial, Helvetica, sans-serif");
-      digits.setAttribute("font-size", "14");
-      digits.setAttribute("text-anchor", "middle");
-      digits.textContent = formattedMemberId;
-      barcode.append(digits);
-      return barcode;
-    }
-
-    function renderBarcodeSheet() {
-      barcodeSheetGrid.replaceChildren();
-      roster.forEach((member) => {
-        const card = document.createElement("article");
-        card.className = "barcode-card";
-        const name = document.createElement("h2");
-        name.textContent = member.name;
-        const id = document.createElement("p");
-        id.textContent = `Member ID: ${formatMemberId(member.id)}`;
-        card.append(name, id, createMemberBarcode(member.id));
-        barcodeSheetGrid.append(card);
-      });
-    }
-
     function setNameManagementMode(enabled) {
       isManagingNames = enabled;
       rosterSearch.disabled = enabled;
-      printMemberBarcodesButton.disabled = enabled;
       saveNamesButton.hidden = !enabled;
       cancelNameManagementButton.hidden = !enabled;
       renderRoster();
@@ -1621,14 +1419,6 @@
     }
 
     document.querySelector("#home-logout").addEventListener("click", logOut);
-    printMemberBarcodesButton.addEventListener("click", () => {
-      renderBarcodeSheet();
-      document.body.classList.add("printing-barcodes");
-      window.print();
-    });
-    window.addEventListener("afterprint", () => {
-      document.body.classList.remove("printing-barcodes");
-    });
     document.querySelector("#close-member-details").addEventListener("click", () => {
       memberDetailsDialog.close();
     });

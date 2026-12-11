@@ -21,5 +21,3 @@ names and IDs; it does not change desk positions.
 Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
 the purchase; points are deducted and purchase history is saved per member in that browser. History appears
 in the admin dashboard's member details. Phone numbers and addresses are not collected.
-The dashboard can print Code 39 barcodes for all members; scanning one on the store page looks up that member.
-The store also accepts a barcode image upload and processes it locally in the browser.
