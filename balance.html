@@ -150,11 +150,10 @@
       <form id="lookup-form">
         <label for="lookup-id">
           Member ID
-          <input id="lookup-id" type="text" inputmode="numeric" pattern="5458|[0-9]{6}" required>
+          <input id="lookup-id" type="text" inputmode="numeric" pattern="[0-9]{6}" required>
         </label>
         <button type="submit">Find balance</button>
       </form>
-      <a id="open-store-link" href="store.html" hidden>Open the store</a>
       <p id="lookup-result" role="status" aria-live="polite" hidden></p>
     </section>
 
@@ -165,18 +164,10 @@
     const lookupForm = document.querySelector("#lookup-form");
     const lookupIdInput = document.querySelector("#lookup-id");
     const lookupResult = document.querySelector("#lookup-result");
-    const openStoreLink = document.querySelector("#open-store-link");
 
     lookupForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const memberId = lookupIdInput.value.trim();
-      openStoreLink.hidden = memberId !== "5458";
-
-      if (memberId === "5458") {
-        lookupResult.textContent = "Store option unlocked.";
-        lookupResult.hidden = false;
-        return;
-      }
 
       const roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
       const member = roster.find((person) => Number(person.id) === Number(memberId));
@@ -190,7 +181,6 @@
     lookupIdInput.addEventListener("input", () => {
       lookupResult.hidden = true;
       lookupResult.textContent = "";
-      openStoreLink.hidden = true;
     });
   </script>
 </body>
