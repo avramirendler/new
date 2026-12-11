@@ -650,7 +650,18 @@
 
       const nextRoster = roster.map((person) =>
         Number(person.id) === Number(selectedMember.id)
-          ? { ...person, points: points - reward.cost }
+          ? {
+            ...person,
+            points: points - reward.cost,
+            purchases: [
+              ...(Array.isArray(person.purchases) ? person.purchases : []),
+              {
+                reward: reward.name,
+                cost: reward.cost,
+                purchasedAt: new Date().toISOString()
+              }
+            ]
+          }
           : person
       );
       localStorage.setItem("avramiRoster", JSON.stringify(nextRoster));

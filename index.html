@@ -306,6 +306,135 @@
       white-space: nowrap;
     }
 
+    .member-details-button {
+      min-height: auto;
+      padding: 2px 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      letter-spacing: normal;
+      text-align: left;
+      text-transform: none;
+    }
+
+    .member-details-button:hover {
+      background: transparent;
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .member-details-dialog {
+      width: min(560px, calc(100vw - 32px));
+      max-height: min(720px, calc(100vh - 32px));
+      padding: 26px;
+      border: 1px solid var(--rule);
+      background: #fbf9f4;
+      color: var(--ink);
+      box-shadow: 0 16px 48px rgb(23 23 23 / 24%);
+    }
+
+    .member-details-dialog::backdrop {
+      background: rgb(23 23 23 / 52%);
+    }
+
+    .member-details-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .member-details-header .edition {
+      margin-bottom: 6px;
+    }
+
+    .member-details-header h2 {
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-size: 26px;
+    }
+
+    .member-details-header .small-button {
+      min-height: 36px;
+    }
+
+    .member-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .member-detail-grid div {
+      padding: 14px;
+      border: 1px solid var(--rule);
+      background: #fff;
+    }
+
+    .member-detail-grid dt {
+      color: #4b4943;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .member-detail-grid dd {
+      margin: 6px 0 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .purchase-history-section h3 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .purchase-history {
+      max-height: 280px;
+      margin: 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+    }
+
+    .purchase-history li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid #ddd8cc;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .purchase-history li:last-child {
+      border-bottom: 0;
+    }
+
+    .purchase-history strong,
+    .purchase-history small {
+      display: block;
+    }
+
+    .purchase-history small,
+    .empty-purchase-history {
+      margin-top: 5px;
+      color: #4b4943;
+      font-size: 12px;
+    }
+
+    .purchase-cost {
+      flex: 0 0 auto;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
     .inline-points-editor {
       display: flex;
       align-items: end;
@@ -624,7 +753,7 @@
 
     <section id="dashboard" class="dashboard" tabindex="-1" aria-labelledby="dashboard-heading">
       <h2 id="dashboard-heading">Points dashboard</h2>
-      <p class="intro">Welcome, Avrami administrator.</p>
+      <p class="intro">Select a member's name to view their balance and purchase history.</p>
       <div class="dashboard-grid">
         <div class="dashboard-card">
           <strong id="member-count">18</strong>
@@ -661,6 +790,31 @@
     </section>
   </main>
 
+  <dialog id="member-details-dialog" class="member-details-dialog" aria-labelledby="member-detail-name">
+    <div class="member-details-header">
+      <div>
+        <p class="edition">Member details</p>
+        <h2 id="member-detail-name"></h2>
+      </div>
+      <button id="close-member-details" class="small-button" type="button">Close</button>
+    </div>
+    <dl class="member-detail-grid">
+      <div>
+        <dt>Member ID</dt>
+        <dd id="member-detail-id"></dd>
+      </div>
+      <div>
+        <dt>Point balance</dt>
+        <dd id="member-detail-points"></dd>
+      </div>
+    </dl>
+    <section class="purchase-history-section" aria-labelledby="purchase-history-heading">
+      <h3 id="purchase-history-heading">Purchase history</h3>
+      <p id="empty-purchase-history" class="empty-purchase-history" hidden>No rewards purchased yet.</p>
+      <ol id="purchase-history" class="purchase-history"></ol>
+    </section>
+  </dialog>
+
   <div id="invalid-password" class="invalid-password" role="alertdialog" aria-live="assertive">
     Invalid password
   </div>
@@ -694,6 +848,12 @@
     const backToClassroomButton = document.querySelector("#back-to-classroom");
     const confirmFinishLessonButton = document.querySelector("#confirm-finish-lesson");
     const dashboardHome = document.querySelector("#dashboard-home");
+    const memberDetailsDialog = document.querySelector("#member-details-dialog");
+    const memberDetailName = document.querySelector("#member-detail-name");
+    const memberDetailId = document.querySelector("#member-detail-id");
+    const memberDetailPoints = document.querySelector("#member-detail-points");
+    const purchaseHistory = document.querySelector("#purchase-history");
+    const emptyPurchaseHistory = document.querySelector("#empty-purchase-history");
     let invalidPasswordTimer;
 
     if (sessionStorage.getItem(signedInSessionKey) === "true") {
@@ -757,7 +917,21 @@
           return {
             id,
             name: person.name,
-            points: Math.max(0, Number(person.points) || 0)
+            points: Math.max(0, Number(person.points) || 0),
+            purchases: Array.isArray(person.purchases)
+              ? person.purchases
+                .filter((purchase) =>
+                  purchase &&
+                  typeof purchase.reward === "string" &&
+                  Number.isFinite(Number(purchase.cost)) &&
+                  typeof purchase.purchasedAt === "string"
+                )
+                .map((purchase) => ({
+                  reward: purchase.reward,
+                  cost: Number(purchase.cost),
+                  purchasedAt: purchase.purchasedAt
+                }))
+              : []
           };
         });
       } catch {
@@ -1041,8 +1215,13 @@
           nameInput.setAttribute("aria-label", `Participant name for ${person.name}`);
           nameCell.append(nameInput);
         } else {
-          const name = document.createElement("div");
+          const name = document.createElement("button");
+          name.type = "button";
+          name.className = "member-details-button";
           name.textContent = person.name;
+          name.setAttribute("aria-haspopup", "dialog");
+          name.setAttribute("aria-label", `View details for ${person.name}`);
+          name.addEventListener("click", () => openMemberDetails(person));
           nameCell.append(name);
         }
 
@@ -1070,6 +1249,39 @@
       });
 
       memberCount.textContent = roster.length;
+    }
+
+    function openMemberDetails(person) {
+      const member = roster.find((item) => item.id === person.id);
+      if (!member) return;
+
+      memberDetailName.textContent = member.name;
+      memberDetailId.textContent = member.id;
+      memberDetailPoints.textContent = `${member.points} points`;
+      purchaseHistory.replaceChildren();
+
+      const purchases = [...member.purchases].reverse();
+      emptyPurchaseHistory.hidden = purchases.length > 0;
+      purchases.forEach((purchase) => {
+        const item = document.createElement("li");
+        const description = document.createElement("div");
+        const rewardName = document.createElement("strong");
+        rewardName.textContent = purchase.reward;
+        const date = document.createElement("small");
+        const purchasedAt = new Date(purchase.purchasedAt);
+        date.textContent = Number.isNaN(purchasedAt.getTime())
+          ? purchase.purchasedAt
+          : purchasedAt.toLocaleString();
+        description.append(rewardName, date);
+
+        const cost = document.createElement("span");
+        cost.className = "purchase-cost";
+        cost.textContent = `${purchase.cost} points`;
+        item.append(description, cost);
+        purchaseHistory.append(item);
+      });
+
+      memberDetailsDialog.showModal();
     }
 
     function setNameManagementMode(enabled) {
@@ -1302,6 +1514,9 @@
     }
 
     document.querySelector("#home-logout").addEventListener("click", logOut);
+    document.querySelector("#close-member-details").addEventListener("click", () => {
+      memberDetailsDialog.close();
+    });
   </script>
 </body>
 </html>
