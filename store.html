@@ -595,7 +595,7 @@
         <label for="member-id">
           Scan or enter a six-digit member ID
         </label>
-        <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="Scan or type a member ID…" required>
+        <input id="member-id" type="text" inputmode="numeric" pattern="\*?[0-9]{6}\*?" placeholder="Scan or type a member ID…" autofocus required>
         <button type="submit">Find member</button>
       </form>
       <p id="store-status" role="status" aria-live="polite" hidden></p>
@@ -680,11 +680,14 @@
     let roster = [];
     let selectedMember = null;
     let cart = [];
+    let lookupSubmitTimer;
 
     storeForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      window.clearTimeout(lookupSubmitTimer);
       roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
-      selectedMember = roster.find((person) => Number(person.id) === Number(memberIdInput.value)) || null;
+      const memberId = memberIdInput.value.trim().replace(/^\*|\*$/g, "");
+      selectedMember = roster.find((person) => Number(person.id) === Number(memberId)) || null;
       cart = [];
 
       if (!selectedMember) {
@@ -919,6 +922,15 @@
       storeStatus.hidden = true;
       storeStatus.textContent = "";
       storeStatus.classList.remove("is-error");
+      window.clearTimeout(lookupSubmitTimer);
+      const scannedValue = memberIdInput.value.trim();
+      if (/^\*?[0-9]{6}\*?$/.test(scannedValue)) {
+        lookupSubmitTimer = window.setTimeout(() => {
+          if (memberIdInput.value.trim() === scannedValue) {
+            storeForm.requestSubmit();
+          }
+        }, 250);
+      }
     });
   </script>
 </body>

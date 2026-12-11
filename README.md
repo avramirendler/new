@@ -1,6 +1,9 @@
 rami
 
-A points management demo with admin sign-in and public member balance lookup.
+A points management demo with a separate admin sign-in page and public member
+balance lookup.
+Open `signin.html` to sign in; the dashboard at `index.html` redirects there when
+you are signed out.
 
 This static demo assigns member IDs and lets visitors look up balances. The roster,
 IDs, and balances are included in the public page, and changes are stored only in
@@ -18,3 +21,4 @@ names and IDs; it does not change desk positions.
 Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
 the purchase; points are deducted and purchase history is saved per member in that browser. History appears
 in the admin dashboard's member details. Phone numbers and addresses are not collected.
+The dashboard can print Code 39 barcodes for all members; scanning one on the store page looks up that member.
