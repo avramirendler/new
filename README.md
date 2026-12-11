@@ -6,8 +6,9 @@ This static demo assigns member IDs and lets visitors look up balances. The rost
 IDs, and balances are included in the public page, and changes are stored only in
 the current browser. They are not private or synchronized across devices. A
 server-side backend is required for secure login and shared point balances.
-The balance lookup accepts member ID 5458 as a special entry that reveals the
-store link. This is only a navigation option, not security.
+The balance lookup accepts 5458 as a special member-ID entry (it is not a roster
+account) that reveals the store link instead of a balance. This is only a
+navigation option, not security.
 
 The Class Chart button is on the admin home. The chart shows the 18 students in
 six columns and three rows, with the teacher below the desks. Each student
