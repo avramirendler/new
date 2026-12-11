@@ -118,6 +118,31 @@
       grid-column: 1 / -1;
     }
 
+    .barcode-upload {
+      display: grid;
+      gap: 8px;
+      max-width: 640px;
+      margin-top: 18px;
+    }
+
+    .barcode-upload label {
+      font-size: 13px;
+    }
+
+    .barcode-upload input[type="file"] {
+      min-height: auto;
+      padding: 10px;
+      border: 1px solid var(--ink);
+      font: 14px Arial, Helvetica, sans-serif;
+    }
+
+    .barcode-upload p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
     button {
       min-height: 48px;
       padding: 0 20px;
@@ -598,6 +623,11 @@
         <input id="member-id" type="text" inputmode="numeric" pattern="\*?[0-9]{6}\*?" placeholder="Scan or type a member ID…" autofocus required>
         <button type="submit">Find member</button>
       </form>
+      <div class="barcode-upload">
+        <label for="barcode-image-file">Or upload a member barcode image</label>
+        <input id="barcode-image-file" type="file" accept="image/*">
+        <p>Use a clear image of one Code 39 barcode. The image is processed in this browser and is not uploaded.</p>
+      </div>
       <p id="store-status" role="status" aria-live="polite" hidden></p>
     </section>
 
@@ -663,6 +693,7 @@
     ];
     const storeForm = document.querySelector("#store-form");
     const memberIdInput = document.querySelector("#member-id");
+    const barcodeImageFile = document.querySelector("#barcode-image-file");
     const storeContent = document.querySelector("#store-content");
     const memberSummary = document.querySelector("#member-summary");
     const customerAvatar = document.querySelector("#customer-avatar");
@@ -682,6 +713,16 @@
     let cart = [];
     let lookupSubmitTimer;
 
+    function showStoreStatus(message, isError = false) {
+      storeStatus.textContent = message;
+      if (isError) {
+        storeStatus.classList.add("is-error");
+      } else {
+        storeStatus.classList.remove("is-error");
+      }
+      storeStatus.hidden = !message;
+    }
+
     storeForm.addEventListener("submit", (event) => {
       event.preventDefault();
       window.clearTimeout(lookupSubmitTimer);
@@ -692,16 +733,102 @@
 
       if (!selectedMember) {
         storeContent.hidden = true;
-        storeStatus.textContent = "No member was found with that ID.";
-        storeStatus.classList.add("is-error");
-        storeStatus.hidden = false;
+        showStoreStatus("No member was found with that ID.", true);
         return;
       }
 
-      storeStatus.classList.remove("is-error");
-      storeStatus.hidden = true;
+      showStoreStatus("");
       storeContent.hidden = false;
       renderStore();
+    });
+
+    async function scanBarcodeImage(file) {
+      const BarcodeDetector = window.BarcodeDetector;
+      if (typeof BarcodeDetector !== "function" || typeof BarcodeDetector.getSupportedFormats !== "function") {
+        showStoreStatus("This browser cannot read barcode images. Try Chrome, or use a barcode scanner with the ID field.", true);
+        return;
+      }
+
+      let supportedFormats;
+      try {
+        supportedFormats = await BarcodeDetector.getSupportedFormats();
+      } catch (error) {
+        console.error("Could not check barcode image support.", error);
+        showStoreStatus("Could not check barcode support in this browser.", true);
+        return;
+      }
+
+      if (!supportedFormats.includes("code_39")) {
+        showStoreStatus("This browser cannot read Code 39 images. Try Chrome, or use a barcode scanner with the ID field.", true);
+        return;
+      }
+
+      if (typeof window.createImageBitmap !== "function") {
+        showStoreStatus("This browser cannot open barcode images. Try Chrome, or use a barcode scanner with the ID field.", true);
+        return;
+      }
+
+      let bitmap;
+      try {
+        bitmap = await window.createImageBitmap(file);
+      } catch (error) {
+        console.error("Could not open the selected barcode image.", error);
+        showStoreStatus("Could not open that image. Choose a valid image file.", true);
+        return;
+      }
+
+      let detections;
+      try {
+        const detector = new BarcodeDetector({ formats: ["code_39"] });
+        detections = await detector.detect(bitmap);
+      } catch (error) {
+        console.error("Could not decode the selected barcode image.", error);
+        showStoreStatus("Could not read the barcode. Try a clearer image.", true);
+        return;
+      } finally {
+        bitmap.close();
+      }
+
+      const memberIds = [...new Set(detections
+        .map((barcode) => barcode.rawValue.trim().replace(/^\*|\*$/g, ""))
+        .filter((memberId) => /^[0-9]{6}$/.test(memberId)))];
+      if (memberIds.length !== 1) {
+        showStoreStatus(
+          memberIds.length === 0
+            ? "No six-digit Code 39 member barcode was found in that image."
+            : "Upload an image containing just one member barcode.",
+          true
+        );
+        return;
+      }
+
+      memberIdInput.value = memberIds[0];
+      storeForm.requestSubmit();
+    }
+
+    barcodeImageFile.addEventListener("change", async () => {
+      const file = barcodeImageFile.files?.[0];
+      if (!file) return;
+      selectedMember = null;
+      cart = [];
+      storeContent.hidden = true;
+      memberIdInput.value = "";
+      window.clearTimeout(lookupSubmitTimer);
+
+      if (file.type && !file.type.startsWith("image/")) {
+        showStoreStatus("Choose an image file containing a Code 39 barcode.", true);
+        barcodeImageFile.value = "";
+        return;
+      }
+
+      showStoreStatus("Reading barcode image...");
+      barcodeImageFile.disabled = true;
+      try {
+        await scanBarcodeImage(file);
+      } finally {
+        barcodeImageFile.disabled = false;
+        barcodeImageFile.value = "";
+      }
     });
 
     function renderStore() {
@@ -819,7 +946,7 @@
         cart.push({ rewardIndex, quantity: 1 });
       }
 
-      storeStatus.hidden = true;
+      showStoreStatus("");
       renderStore();
     }
 
@@ -837,7 +964,7 @@
       } else {
         item.quantity = nextQuantity;
       }
-      storeStatus.hidden = true;
+      showStoreStatus("");
       renderStore();
     }
 
@@ -852,18 +979,14 @@
       if (!selectedMember) {
         cart = [];
         storeContent.hidden = true;
-        storeStatus.textContent = "Member not found. Scan the member ID again.";
-        storeStatus.classList.add("is-error");
-        storeStatus.hidden = false;
+        showStoreStatus("Member not found. Scan the member ID again.", true);
         return;
       }
 
       const points = Number(selectedMember.points) || 0;
       if (total > points) {
         renderStore();
-        storeStatus.textContent = "The balance changed. Adjust the cart before confirming.";
-        storeStatus.classList.add("is-error");
-        storeStatus.hidden = false;
+        showStoreStatus("The balance changed. Adjust the cart before confirming.", true);
         return;
       }
 
@@ -893,9 +1016,7 @@
       selectedMember = roster.find((person) => Number(person.id) === Number(selectedMemberId));
       cart = [];
       renderStore();
-      storeStatus.textContent = `Purchase confirmed: ${itemCount} item${itemCount === 1 ? "" : "s"} for ${total} points.`;
-      storeStatus.classList.remove("is-error");
-      storeStatus.hidden = false;
+      showStoreStatus(`Purchase confirmed: ${itemCount} item${itemCount === 1 ? "" : "s"} for ${total} points.`);
     }
 
     confirmPurchaseButton.addEventListener("click", confirmPurchase);
@@ -904,9 +1025,7 @@
       selectedMember = null;
       cart = [];
       storeContent.hidden = true;
-      storeStatus.hidden = true;
-      storeStatus.textContent = "";
-      storeStatus.classList.remove("is-error");
+      showStoreStatus("");
       storeForm.reset();
       memberIdInput.focus();
     });
@@ -919,9 +1038,7 @@
       selectedMember = null;
       cart = [];
       storeContent.hidden = true;
-      storeStatus.hidden = true;
-      storeStatus.textContent = "";
-      storeStatus.classList.remove("is-error");
+      showStoreStatus("");
       window.clearTimeout(lookupSubmitTimer);
       const scannedValue = memberIdInput.value.trim();
       if (/^\*?[0-9]{6}\*?$/.test(scannedValue)) {
