@@ -146,67 +146,40 @@
 
     <section aria-labelledby="balance-heading">
       <h2 id="balance-heading">Check your points</h2>
-      <p class="intro">Enter code 5458 to continue to the member ID lookup.</p>
-      <form id="access-form">
-        <label for="access-code">
-          Lookup code
-          <input id="access-code" type="password" inputmode="numeric" pattern="[0-9]{4}" required>
+      <p class="intro">Enter your six-digit member ID. Use 5458 to open the store.</p>
+      <form id="lookup-form">
+        <label for="lookup-id">
+          Member ID
+          <input id="lookup-id" type="text" inputmode="numeric" pattern="5458|[0-9]{6}" required>
         </label>
-        <button type="submit">Continue</button>
+        <button type="submit">Find balance</button>
       </form>
-      <p id="access-result" role="status" aria-live="polite" hidden></p>
-
-      <div id="balance-lookup" hidden>
-        <p class="intro">Enter your six-digit member ID to look up your balance.</p>
-        <form id="lookup-form">
-          <label for="lookup-id">
-            Member ID
-            <input id="lookup-id" type="text" inputmode="numeric" pattern="[0-9]{6}" required>
-          </label>
-          <button type="submit">Find balance</button>
-        </form>
-        <p id="lookup-result" role="status" aria-live="polite" hidden></p>
-      </div>
+      <p id="lookup-result" role="status" aria-live="polite" hidden></p>
     </section>
 
-    <a href="store.html">Open the store</a>
+    <a id="open-store-link" href="store.html" hidden>Open the store</a>
     <a href="index.html">Back to Home</a>
   </main>
 
   <script>
-    const lookupCode = "5458";
-    const accessForm = document.querySelector("#access-form");
-    const accessCodeInput = document.querySelector("#access-code");
-    const accessResult = document.querySelector("#access-result");
-    const balanceLookup = document.querySelector("#balance-lookup");
     const lookupForm = document.querySelector("#lookup-form");
     const lookupIdInput = document.querySelector("#lookup-id");
     const lookupResult = document.querySelector("#lookup-result");
-
-    accessForm.addEventListener("submit", (event) => {
-      event.preventDefault();
-      if (accessCodeInput.value !== lookupCode) {
-        accessResult.textContent = "That lookup code is not correct.";
-        accessResult.hidden = false;
-        accessCodeInput.focus();
-        return;
-      }
-
-      accessForm.hidden = true;
-      accessResult.hidden = true;
-      balanceLookup.hidden = false;
-      lookupIdInput.focus();
-    });
-
-    accessCodeInput.addEventListener("input", () => {
-      accessResult.hidden = true;
-      accessResult.textContent = "";
-    });
+    const openStoreLink = document.querySelector("#open-store-link");
 
     lookupForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      const memberId = lookupIdInput.value.trim();
+      openStoreLink.hidden = memberId !== "5458";
+
+      if (memberId === "5458") {
+        lookupResult.textContent = "Store option unlocked.";
+        lookupResult.hidden = false;
+        return;
+      }
+
       const roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
-      const member = roster.find((person) => Number(person.id) === Number(lookupIdInput.value));
+      const member = roster.find((person) => Number(person.id) === Number(memberId));
 
       lookupResult.textContent = member
         ? `Your current balance is ${member.points} points.`
@@ -217,6 +190,7 @@
     lookupIdInput.addEventListener("input", () => {
       lookupResult.hidden = true;
       lookupResult.textContent = "";
+      openStoreLink.hidden = true;
     });
   </script>
 </body>

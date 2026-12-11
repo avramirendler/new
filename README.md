@@ -6,8 +6,8 @@ This static demo assigns member IDs and lets visitors look up balances. The rost
 IDs, and balances are included in the public page, and changes are stored only in
 the current browser. They are not private or synchronized across devices. A
 server-side backend is required for secure login and shared point balances.
-The balance lookup asks for code 5458 before accepting a member ID; because
-this is a static site, that code is only a convenience gate, not security.
+The balance lookup accepts member ID 5458 as a special entry that reveals the
+store link. This is only a navigation option, not security.
 
 The Class Chart button is on the admin home. The chart shows the 18 students in
 six columns and three rows, with the teacher below the desks. Each student
@@ -18,6 +18,6 @@ the deductions. Pending ticks and balances are saved in the current browser.
 Open the chart from the Class Chart button on Home. Manage is for editing student
 names and IDs; it does not change desk positions.
 
-The Home screen and balance page link to the sample Class Store. Members can
-redeem listed rewards by member ID; redemptions subtract points from the roster
-stored in that browser.
+The balance page reveals a link to the sample Class Store after member ID 5458
+is entered. Members can redeem listed rewards by member ID; redemptions subtract
+points from the roster stored in that browser.
