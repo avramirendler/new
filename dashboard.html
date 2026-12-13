@@ -5,9 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Points Dashboard | Avrami</title>
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="site-menu.css">
   <script src="admin-common.js"></script>
 </head>
 <body>
+  <aside id="site-menu" class="site-menu" aria-label="Site menu">
+    <button id="site-menu-toggle" class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-page-links">Menu</button>
+    <nav id="site-page-links" aria-label="All pages">
+      <p class="site-menu-heading">All pages</p>
+      <a href="index.html">Admin Home</a>
+      <a href="dashboard.html">Points Dashboard</a>
+      <a href="manage.html">Manage Members</a>
+      <a href="class-chart.html">Class Chart</a>
+      <a href="signin.html">Admin Sign In</a>
+      <a href="balance.html">Check Your Balance</a>
+      <a href="store.html">Class Store</a>
+    </nav>
+  </aside>
   <main class="dashboard-open">
     <header class="masthead">
       <p class="edition">Points Management</p>
@@ -80,5 +94,6 @@
   </dialog>
 
   <script src="dashboard.js"></script>
+  <script src="site-menu.js"></script>
 </body>
 </html>
