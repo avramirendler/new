@@ -514,19 +514,10 @@
       color: var(--muted);
     }
 
-    .store-actions {
-      display: grid;
-      grid-template-columns: minmax(190px, auto) minmax(0, 1fr);
-      gap: 14px;
-    }
-
     .store-actions button {
+      width: min(100%, 300px);
       min-height: 62px;
       font-size: 17px;
-    }
-
-    .print-button {
-      font-size: 19px !important;
     }
 
     a {
@@ -624,32 +615,6 @@
       .reward-card {
         min-height: 190px;
       }
-
-      .store-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media print {
-      body {
-        padding: 0;
-        background: #fff;
-      }
-
-      .masthead,
-      .lookup-panel,
-      .store-workspace,
-      .store-footer,
-      #store-status {
-        display: none !important;
-      }
-
-      .customer-summary {
-        display: grid !important;
-        margin: 0;
-        border: 0;
-        box-shadow: none;
-      }
     }
   </style>
 </head>
@@ -720,10 +685,9 @@
       </div>
 
       <footer class="store-footer">
-        <p>Not redeeming? Print the member's balance, or enter the next member ID.</p>
+        <p>Not redeeming? Enter the next member ID.</p>
         <div class="store-actions">
           <button id="next-customer" class="secondary-button" type="button">Next customer</button>
-          <button id="print-balance" class="print-button" type="button">Print balance</button>
         </div>
       </footer>
     </div>
@@ -773,7 +737,6 @@
     const cartTotalDisplay = document.querySelector("#cart-total");
     const confirmPurchaseButton = document.querySelector("#confirm-purchase");
     const nextCustomerButton = document.querySelector("#next-customer");
-    const printBalanceButton = document.querySelector("#print-balance");
     let roster = [];
     let selectedMember = null;
     let cart = [];
@@ -1030,10 +993,6 @@
       showStoreStatus("");
       storeForm.reset();
       memberIdInput.focus();
-    });
-
-    printBalanceButton.addEventListener("click", () => {
-      window.print();
     });
 
     memberIdInput.addEventListener("input", () => {

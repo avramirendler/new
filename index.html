@@ -45,6 +45,30 @@
       </div>
     </section>
   </main>
+  <dialog id="member-details-dialog" class="member-details-dialog" aria-labelledby="member-detail-name">
+    <div class="member-details-header">
+      <div>
+        <p class="edition">Member details</p>
+        <h2 id="member-detail-name"></h2>
+      </div>
+      <button id="close-member-details" class="small-button" type="button">Close</button>
+    </div>
+    <dl class="member-detail-grid">
+      <div>
+        <dt>Member ID</dt>
+        <dd id="member-detail-id"></dd>
+      </div>
+      <div>
+        <dt>Point balance</dt>
+        <dd id="member-detail-points"></dd>
+      </div>
+    </dl>
+    <section class="purchase-history-section" aria-labelledby="purchase-history-heading">
+      <h3 id="purchase-history-heading">Purchase history</h3>
+      <p id="empty-purchase-history" class="empty-purchase-history" hidden>No rewards purchased yet.</p>
+      <ol id="purchase-history" class="purchase-history"></ol>
+    </section>
+  </dialog>
   <script src="home.js"></script>
   <script src="site-menu.js"></script>
 </body>
