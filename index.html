@@ -30,15 +30,22 @@
 
     <section class="home-page active" aria-labelledby="home-heading">
       <h2 id="home-heading">Home</h2>
-      <p class="intro">Welcome, Avrami administrator.</p>
-      <div class="home-actions">
-        <a class="button-link" href="dashboard.html">Open points dashboard</a>
-        <a class="button-link" href="manage.html">Manage members</a>
-        <a class="button-link" href="class-chart.html">Class chart</a>
-        <a class="button-link" href="balance.html">Find your balance</a>
+      <p class="intro">Class roster</p>
+      <div class="roster-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Points</th>
+              <th>Member ID</th>
+            </tr>
+          </thead>
+          <tbody id="home-roster-body"></tbody>
+        </table>
       </div>
     </section>
   </main>
+  <script src="home.js"></script>
   <script src="site-menu.js"></script>
 </body>
 </html>

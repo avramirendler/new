@@ -6,7 +6,8 @@ Open `signin.html` to sign in; the admin home at `index.html` redirects there wh
 you are signed out.
 On the balance page, Go Home asks for the admin password before opening the
 dashboard.
-The dashboard, Manage, and Class Chart are separate admin pages linked from Home.
+Home shows the class roster; the dashboard, Manage, and Class Chart are separate
+admin pages linked from the left-edge menu.
 A left-edge menu on admin and sign-in pages links to the app pages; it is not
 shown on the balance or store pages. Log out is at the bottom of that menu.
 
