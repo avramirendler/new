@@ -239,6 +239,30 @@
       border: 1px solid var(--rule);
     }
 
+    .home-roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      margin: 0;
+      padding: 1px;
+      border: 1px solid var(--rule);
+      background: #ddd8cc;
+      font-family: Arial, Helvetica, sans-serif;
+      list-style: none;
+    }
+
+    .home-roster-grid li {
+      min-width: 0;
+      background: #fff;
+    }
+
+    .home-roster-grid .member-details-button {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px;
+      overflow-wrap: anywhere;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;

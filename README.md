@@ -6,9 +6,10 @@ Open `signin.html` to sign in; the admin home at `index.html` redirects there wh
 you are signed out.
 On the balance and Class Store pages, Home asks for the admin password before
 opening the dashboard.
-Home shows the class roster; select a member's name on Home or the dashboard to
-view their details and purchase history. Manage and Class Chart are separate
-admin pages linked from the left-edge menu.
+Home shows the class roster as three columns of names; select a name to view the
+member's balance, ID, and purchase history. The dashboard also opens member
+details when you select a name. Manage and Class Chart are separate admin pages
+linked from the left-edge menu.
 A left-edge menu on admin pages links to the app pages; it is not shown on the
 sign-in, balance, or store pages. Log out is at the bottom of that menu.
 
