@@ -9,8 +9,8 @@ opening the dashboard.
 Home shows the class roster; select a member's name on Home or the dashboard to
 view their details and purchase history. Manage and Class Chart are separate
 admin pages linked from the left-edge menu.
-A left-edge menu on admin and sign-in pages links to the app pages; it is not
-shown on the balance or store pages. Log out is at the bottom of that menu.
+A left-edge menu on admin pages links to the app pages; it is not shown on the
+sign-in, balance, or store pages. Log out is at the bottom of that menu.
 
 This static demo assigns member IDs and lets visitors look up balances. The roster,
 IDs, and balances are included in the public page, and changes are stored only in
