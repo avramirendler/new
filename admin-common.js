@@ -38,12 +38,20 @@
     return id;
   }
 
+  function createDefaultRoster() {
+    const usedIds = new Set();
+    return defaultRoster.map((person) => ({
+      ...person,
+      id: generateMemberId(usedIds),
+      purchases: []
+    }));
+  }
+
   function loadRoster() {
     try {
       const saved = JSON.parse(localStorage.getItem("avramiRoster"));
       if (!Array.isArray(saved)) {
-        const usedIds = new Set();
-        return defaultRoster.map((person) => ({ ...person, id: generateMemberId(usedIds) }));
+        return createDefaultRoster();
       }
 
       const migratingLegacyRoster = saved.some((person) => "address" in person);
@@ -74,8 +82,7 @@
         };
       });
     } catch {
-      const usedIds = new Set();
-      return defaultRoster.map((person) => ({ ...person, id: generateMemberId(usedIds) }));
+      return createDefaultRoster();
     }
   }
 
