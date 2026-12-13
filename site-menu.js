@@ -3,6 +3,7 @@
   if (!menu) return;
 
   const toggle = document.querySelector("#site-menu-toggle");
+  const logoutButton = menu.querySelector("[data-logout]");
   const links = menu.querySelectorAll("nav a");
   const currentPage = window.location.pathname.split("/").pop() || "index.html";
   let pinnedOpen = false;
@@ -30,6 +31,11 @@
   toggle.addEventListener("click", () => {
     pinnedOpen = !pinnedOpen;
     setOpen(pinnedOpen || menu.matches(":hover, :focus-within"));
+  });
+
+  logoutButton.addEventListener("click", () => {
+    sessionStorage.removeItem("avramiSignedIn");
+    window.location.replace("signin.html");
   });
 
   menu.addEventListener("focusin", () => {

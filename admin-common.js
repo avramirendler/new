@@ -158,14 +158,6 @@
     return state;
   }
 
-  if (isSignedIn) {
-    document.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element) || !event.target.closest("[data-logout]")) return;
-      sessionStorage.removeItem(signedInSessionKey);
-      window.location.replace("signin.html");
-    });
-  }
-
   window.AvramiAdmin = {
     isSignedIn,
     state: isSignedIn ? createState() : null

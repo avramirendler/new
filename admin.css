@@ -129,30 +129,6 @@
       text-underline-offset: 3px;
     }
 
-    .admin-nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin: 18px 0;
-    }
-
-    .admin-nav a {
-      padding: 9px 12px;
-      border: 1px solid var(--rule);
-      color: var(--ink);
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      text-transform: uppercase;
-    }
-
-    .admin-nav a[aria-current="page"] {
-      background: var(--ink);
-      color: #fff;
-    }
-
     button {
       min-height: 46px;
       border: 0;
