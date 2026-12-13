@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Points Dashboard | Avrami</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin-common.js"></script>
+</head>
+<body>
+  <main class="dashboard-open">
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+    <nav class="admin-nav" aria-label="Admin pages">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="manage.html">Manage</a>
+      <a href="class-chart.html">Class chart</a>
+      <button type="button" data-logout>Log out</button>
+    </nav>
+
+    <section id="dashboard" class="dashboard active" tabindex="-1" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">Points dashboard</h2>
+      <p class="intro">Select a member's name to view their balance and purchase history.</p>
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <strong id="member-count">18</strong>
+          <span>Members</span>
+        </div>
+      </div>
+
+      <div class="roster-toolbar">
+        <label for="roster-search">
+          Search participants
+          <input id="roster-search" type="search" placeholder="Name or member ID">
+        </label>
+      </div>
+
+      <div class="roster-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Points</th>
+              <th>Member ID</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="roster-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="member-details-dialog" class="member-details-dialog" aria-labelledby="member-detail-name">
+    <div class="member-details-header">
+      <div>
+        <p class="edition">Member details</p>
+        <h2 id="member-detail-name"></h2>
+      </div>
+      <button id="close-member-details" class="small-button" type="button">Close</button>
+    </div>
+    <dl class="member-detail-grid">
+      <div>
+        <dt>Member ID</dt>
+        <dd id="member-detail-id"></dd>
+      </div>
+      <div>
+        <dt>Point balance</dt>
+        <dd id="member-detail-points"></dd>
+      </div>
+    </dl>
+    <section class="purchase-history-section" aria-labelledby="purchase-history-heading">
+      <h3 id="purchase-history-heading">Purchase history</h3>
+      <p id="empty-purchase-history" class="empty-purchase-history" hidden>No rewards purchased yet.</p>
+      <ol id="purchase-history" class="purchase-history"></ol>
+    </section>
+  </dialog>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

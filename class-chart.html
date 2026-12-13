@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Chart | Avrami</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin-common.js"></script>
+</head>
+<body>
+  <main class="class-chart-open">
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+    <nav class="admin-nav" aria-label="Admin pages">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="manage.html">Manage</a>
+      <a href="class-chart.html" aria-current="page">Class chart</a>
+      <button type="button" data-logout>Log out</button>
+    </nav>
+
+    <section id="class-chart" class="class-chart active" tabindex="-1" aria-labelledby="class-chart-heading">
+      <h2 id="class-chart-heading">Class chart</h2>
+      <div id="classroom-view">
+        <p class="intro">Each student earns 1 point per calendar day; missed days catch up when this page is reopened. Mark one tick during class, then review before deducting at lesson end.</p>
+        <div class="classroom" aria-label="Classroom seating chart">
+          <div id="class-chart-body" class="seat-grid" role="list" aria-label="Student desks"></div>
+          <div class="teacher-area">
+            <span>Teacher</span>
+          </div>
+        </div>
+        <div class="dashboard-actions">
+          <button id="finish-lesson" class="small-button" type="button">Finish lesson</button>
+        </div>
+      </div>
+      <section id="lesson-review" tabindex="-1" aria-labelledby="lesson-review-heading" hidden>
+        <h3 id="lesson-review-heading">Review lesson ticks</h3>
+        <p class="intro">Check the ticks below. No points are deducted until you confirm.</p>
+        <div class="roster-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Ticks to deduct</th>
+              </tr>
+            </thead>
+            <tbody id="lesson-review-body"></tbody>
+          </table>
+        </div>
+        <p id="lesson-review-total" class="intro" role="status" aria-live="polite"></p>
+        <div class="dashboard-actions">
+          <button id="back-to-classroom" class="small-button" type="button">Back to class</button>
+          <button id="confirm-finish-lesson" class="small-button" type="button">Deduct points and finish lesson</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="class-chart.js"></script>
+</body>
+</html>
