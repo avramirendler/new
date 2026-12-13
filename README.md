@@ -4,8 +4,8 @@ A points management demo with a separate admin sign-in page and public member
 balance lookup.
 Open `signin.html` to sign in; the admin home at `index.html` redirects there when
 you are signed out.
-On the balance page, Go Home asks for the admin password before opening the
-dashboard.
+On the balance and Class Store pages, Home asks for the admin password before
+opening the dashboard.
 Home shows the class roster; the dashboard, Manage, and Class Chart are separate
 admin pages linked from the left-edge menu.
 A left-edge menu on admin and sign-in pages links to the app pages; it is not
