@@ -121,18 +121,85 @@
       background: var(--accent);
     }
 
-    a {
+    .go-home-button {
       display: inline-block;
       margin-top: 20px;
+      padding: 0;
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
       color: var(--accent);
       font-family: Arial, Helvetica, sans-serif;
       font-size: 13px;
+      font-weight: 400;
+      letter-spacing: normal;
+      text-align: left;
       text-underline-offset: 3px;
+      text-transform: none;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .go-home-button:hover {
+      background: transparent;
+    }
+
+    .home-password-dialog {
+      width: min(360px, calc(100vw - 32px));
+      padding: 24px;
+      border: 1px solid var(--rule);
+      background: #fbf9f4;
+      color: var(--ink);
+      box-shadow: 0 16px 48px rgb(23 23 23 / 24%);
+    }
+
+    .home-password-dialog::backdrop {
+      background: rgb(23 23 23 / 52%);
+    }
+
+    .home-password-dialog h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .home-password-dialog .intro {
+      margin-bottom: 18px;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dialog-actions button {
+      min-height: 42px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+
+    .dialog-actions .secondary-button {
+      border: 1px solid var(--rule);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .dialog-actions .secondary-button:hover {
+      background: #eeeadf;
     }
 
     #lookup-result {
       margin: 18px 0 0;
       font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+    }
+
+    #home-password-error {
+      margin: 0;
+      color: var(--accent);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
       font-weight: 700;
     }
   </style>
@@ -157,13 +224,36 @@
       <p id="lookup-result" role="status" aria-live="polite" hidden></p>
     </section>
 
-    <a href="index.html">Back to Home</a>
+    <button id="go-home" class="go-home-button" type="button">Go Home</button>
   </main>
 
+  <dialog id="home-password-dialog" class="home-password-dialog" aria-labelledby="home-password-heading">
+    <form id="home-password-form">
+      <h2 id="home-password-heading">Admin password</h2>
+      <p class="intro">Enter the admin password to go home.</p>
+      <label for="home-password">
+        Password
+        <input id="home-password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="home-password-error" role="alert" hidden>Incorrect admin password.</p>
+      <div class="dialog-actions">
+        <button id="cancel-go-home" class="secondary-button" type="button">Cancel</button>
+        <button type="submit">Go Home</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
+    const adminPassword = "5458";
+    const signedInSessionKey = "avramiSignedIn";
     const lookupForm = document.querySelector("#lookup-form");
     const lookupIdInput = document.querySelector("#lookup-id");
     const lookupResult = document.querySelector("#lookup-result");
+    const goHomeButton = document.querySelector("#go-home");
+    const homePasswordDialog = document.querySelector("#home-password-dialog");
+    const homePasswordForm = document.querySelector("#home-password-form");
+    const homePasswordInput = document.querySelector("#home-password");
+    const homePasswordError = document.querySelector("#home-password-error");
 
     lookupForm.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -181,6 +271,34 @@
         ? `Your current balance is ${member.points} points.`
         : "No member was found with that ID.";
       lookupResult.hidden = false;
+    });
+
+    goHomeButton.addEventListener("click", () => {
+      homePasswordForm.reset();
+      homePasswordError.hidden = true;
+      homePasswordDialog.showModal();
+      homePasswordInput.focus();
+    });
+
+    document.querySelector("#cancel-go-home").addEventListener("click", () => {
+      homePasswordDialog.close();
+    });
+
+    homePasswordForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (homePasswordInput.value !== adminPassword) {
+        homePasswordError.hidden = false;
+        homePasswordInput.focus();
+        return;
+      }
+
+      sessionStorage.setItem(signedInSessionKey, "true");
+      window.location.assign("index.html");
+    });
+
+    homePasswordInput.addEventListener("input", () => {
+      homePasswordError.hidden = true;
     });
 
     lookupIdInput.addEventListener("input", () => {

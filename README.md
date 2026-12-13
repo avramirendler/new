@@ -4,6 +4,8 @@ A points management demo with a separate admin sign-in page and public member
 balance lookup.
 Open `signin.html` to sign in; the dashboard at `index.html` redirects there when
 you are signed out.
+On the balance page, Go Home asks for the admin password before opening the
+dashboard.
 
 This static demo assigns member IDs and lets visitors look up balances. The roster,
 IDs, and balances are included in the public page, and changes are stored only in
