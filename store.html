@@ -749,10 +749,12 @@
     let roster = [];
     let selectedMember = null;
     let cart = [];
+    let storeOpenerKnown = false;
 
     function showStoreOpener(name) {
       storeOpener.textContent = `Store unlocked by ${name}.`;
       storeOpener.hidden = false;
+      storeOpenerKnown = true;
     }
 
     goHomeButton.addEventListener("click", () => {
@@ -806,6 +808,7 @@
       }
 
       showStoreStatus("");
+      if (!storeOpenerKnown) showStoreOpener(selectedMember.name);
       storeContent.hidden = false;
       renderStore();
     });
@@ -1018,7 +1021,7 @@
 
     const storeOpenedBy = sessionStorage.getItem("avramiStoreOpenedBy");
     sessionStorage.removeItem("avramiStoreOpenedBy");
-    if (storeOpenedBy === "administrator" || (!storeOpenedBy && sessionStorage.getItem(signedInSessionKey) === "true")) {
+    if (storeOpenedBy === "administrator") {
       showStoreOpener("Administrator");
     } else if (storeOpenedBy) {
       const openerRoster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
