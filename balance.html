@@ -266,7 +266,8 @@
       const memberId = lookupIdInput.value.trim();
 
       if (memberId === "5458") {
-        window.location.href = "store.html";
+        sessionStorage.setItem("avramiStoreOpenedBy", "administrator");
+        window.location.href = "store.html?v=opener-20261220";
         return;
       }
 
@@ -282,7 +283,8 @@
 
     keeperStoreButton.addEventListener("click", () => {
       sessionStorage.setItem("avramiStoreMemberId", lookupIdInput.value.trim());
-      window.location.href = "store.html";
+      sessionStorage.setItem("avramiStoreOpenedBy", lookupIdInput.value.trim());
+      window.location.href = "store.html?v=opener-20261220";
     });
 
     goHomeButton.addEventListener("click", () => {

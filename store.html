@@ -50,6 +50,13 @@
       letter-spacing: 0.08em;
     }
 
+    .store-opener {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
     h1 {
       margin: 0;
       font-size: clamp(28px, 4vw, 42px);
@@ -624,6 +631,7 @@
       <div>
         <p class="edition">Avrami Points</p>
         <h1>Class Store</h1>
+        <p id="store-opener" class="store-opener" role="status" hidden></p>
       </div>
       <nav class="masthead-links" aria-label="Store navigation">
         <a href="balance.html">Check balance</a>
@@ -724,6 +732,7 @@
     const homePasswordError = document.querySelector("#home-password-error");
     const storeForm = document.querySelector("#store-form");
     const memberIdInput = document.querySelector("#member-id");
+    const storeOpener = document.querySelector("#store-opener");
     const storeContent = document.querySelector("#store-content");
     const memberSummary = document.querySelector("#member-summary");
     const customerAvatar = document.querySelector("#customer-avatar");
@@ -740,6 +749,11 @@
     let roster = [];
     let selectedMember = null;
     let cart = [];
+
+    function showStoreOpener(name) {
+      storeOpener.textContent = `Store unlocked by ${name}.`;
+      storeOpener.hidden = false;
+    }
 
     goHomeButton.addEventListener("click", () => {
       homePasswordForm.reset();
@@ -1001,6 +1015,18 @@
       storeContent.hidden = true;
       showStoreStatus("");
     });
+
+    const storeOpenedBy = sessionStorage.getItem("avramiStoreOpenedBy");
+    sessionStorage.removeItem("avramiStoreOpenedBy");
+    if (storeOpenedBy === "administrator" || (!storeOpenedBy && sessionStorage.getItem(signedInSessionKey) === "true")) {
+      showStoreOpener("Administrator");
+    } else if (storeOpenedBy) {
+      const openerRoster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
+      const opener = openerRoster.find((person) =>
+        String(person.id) === storeOpenedBy && person.isKeeper === true
+      );
+      if (opener) showStoreOpener(opener.name);
+    }
 
     const keeperMemberId = sessionStorage.getItem("avramiStoreMemberId");
     if (keeperMemberId) {
