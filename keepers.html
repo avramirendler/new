@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Keepers | Avrami</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="site-menu.css">
+  <script src="admin-common.js?v=keepers-20261220"></script>
+</head>
+<body>
+  <aside id="site-menu" class="site-menu" aria-label="Site menu">
+    <button id="site-menu-toggle" class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-page-links">Menu</button>
+    <nav id="site-page-links" aria-label="All pages">
+      <p class="site-menu-heading">All pages</p>
+      <a href="index.html">Admin Home</a>
+      <a href="dashboard.html">Points Dashboard</a>
+      <a href="manage.html">Manage Members</a>
+      <a href="keepers.html">Keepers</a>
+      <a href="class-chart.html">Class Chart</a>
+      <a href="balance.html">Check Your Balance</a>
+      <a href="store.html">Class Store</a>
+    </nav>
+    <button class="site-menu-logout" type="button" data-logout>Log out</button>
+  </aside>
+  <main class="dashboard-open">
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+    <section class="dashboard active" aria-labelledby="keepers-heading">
+      <h2 id="keepers-heading">Manage keepers</h2>
+      <p class="intro">Select any members who should see the option to open the Class Store after checking their balance.</p>
+      <form id="keepers-form">
+        <div class="roster-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Keeper</th>
+                <th scope="col">Name</th>
+                <th scope="col">Member ID</th>
+              </tr>
+            </thead>
+            <tbody id="keepers-roster-body"></tbody>
+          </table>
+        </div>
+        <div class="dashboard-actions">
+          <button type="submit">Save keepers</button>
+          <a class="button-link" href="index.html">Cancel</a>
+        </div>
+        <p id="keepers-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script src="keepers.js?v=keepers-20261220"></script>
+  <script src="site-menu.js"></script>
+</body>
+</html>

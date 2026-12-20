@@ -47,6 +47,7 @@
       return {
         ...person,
         id: isAvrami ? avramiMemberId : generateMemberId(usedIds),
+        isKeeper: false,
         purchases: []
       };
     });
@@ -85,6 +86,7 @@
           id,
           name: person.name,
           points: Math.max(0, Number(person.points) || 0),
+          isKeeper: person.isKeeper === true,
           purchases: Array.isArray(person.purchases)
             ? person.purchases
               .filter((purchase) =>

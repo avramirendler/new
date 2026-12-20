@@ -477,6 +477,14 @@
       font: inherit;
     }
 
+    .keeper-checkbox {
+      width: 20px;
+      min-height: 20px;
+      margin: 0;
+      accent-color: var(--accent);
+      vertical-align: middle;
+    }
+
     .inline-points-editor button {
       min-height: 34px;
       padding: 0 8px;

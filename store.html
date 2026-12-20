@@ -1001,6 +1001,13 @@
       storeContent.hidden = true;
       showStoreStatus("");
     });
+
+    const keeperMemberId = sessionStorage.getItem("avramiStoreMemberId");
+    if (keeperMemberId) {
+      sessionStorage.removeItem("avramiStoreMemberId");
+      memberIdInput.value = keeperMemberId;
+      storeForm.requestSubmit();
+    }
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-rami
+avrami
 
 A points management demo with a separate admin sign-in page and public member
 balance lookup.
@@ -29,3 +29,6 @@ names and IDs; it does not change desk positions.
 Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
 the purchase; points are deducted and purchase history is saved per member in that browser. History appears
 in the admin dashboard's member details. Phone numbers and addresses are not collected.
+
+Use the Keepers page in the admin menu to select members who should see an Open Class Store option after
+checking their balance. Keeper selections are stored with the roster in the current browser.

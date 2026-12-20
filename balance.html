@@ -195,6 +195,10 @@
       font-weight: 700;
     }
 
+    #keeper-store-button {
+      margin-top: 16px;
+    }
+
     #home-password-error {
       margin: 0;
       color: var(--accent);
@@ -222,6 +226,7 @@
         <button type="submit">Find balance</button>
       </form>
       <p id="lookup-result" role="status" aria-live="polite" hidden></p>
+      <button id="keeper-store-button" type="button" hidden>Open Class Store</button>
     </section>
 
     <button id="go-home" class="go-home-button" type="button">Go Home</button>
@@ -249,6 +254,7 @@
     const lookupForm = document.querySelector("#lookup-form");
     const lookupIdInput = document.querySelector("#lookup-id");
     const lookupResult = document.querySelector("#lookup-result");
+    const keeperStoreButton = document.querySelector("#keeper-store-button");
     const goHomeButton = document.querySelector("#go-home");
     const homePasswordDialog = document.querySelector("#home-password-dialog");
     const homePasswordForm = document.querySelector("#home-password-form");
@@ -266,11 +272,17 @@
 
       const roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
       const member = roster.find((person) => String(person.id) === memberId);
+      keeperStoreButton.hidden = !member || member.isKeeper !== true;
 
       lookupResult.textContent = member
         ? `Your current balance is ${member.points} points.`
         : "No member was found with that ID.";
       lookupResult.hidden = false;
+    });
+
+    keeperStoreButton.addEventListener("click", () => {
+      sessionStorage.setItem("avramiStoreMemberId", lookupIdInput.value.trim());
+      window.location.href = "store.html";
     });
 
     goHomeButton.addEventListener("click", () => {
@@ -304,6 +316,7 @@
     lookupIdInput.addEventListener("input", () => {
       lookupResult.hidden = true;
       lookupResult.textContent = "";
+      keeperStoreButton.hidden = true;
     });
   </script>
 </body>
