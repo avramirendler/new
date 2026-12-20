@@ -50,11 +50,12 @@
     const idInputs = [...rosterBody.querySelectorAll(".participant-id-editor")];
     const nameInputs = [...rosterBody.querySelectorAll(".participant-name-editor")];
     const usedIds = new Set();
-    for (const input of idInputs) {
+    for (const [index, input] of idInputs.entries()) {
       input.setCustomValidity("");
       const id = input.value.trim();
       if (!/^[0-9]{7}$/.test(id)) {
-        input.setCustomValidity("Enter a seven-digit member ID.");
+        const memberName = nameInputs[index].value.trim() || "This member";
+        input.setCustomValidity(`${memberName}: enter a seven-digit member ID.`);
         input.reportValidity();
         return;
       }
