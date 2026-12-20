@@ -265,7 +265,7 @@
       }
 
       const roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
-      const member = roster.find((person) => Number(person.id) === Number(memberId));
+      const member = roster.find((person) => String(person.id) === memberId);
 
       lookupResult.textContent = member
         ? `Your current balance is ${member.points} points.`

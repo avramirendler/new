@@ -782,7 +782,7 @@
     storeForm.addEventListener("submit", (event) => {
       event.preventDefault();
       roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
-      selectedMember = roster.find((person) => Number(person.id) === Number(memberIdInput.value)) || null;
+      selectedMember = roster.find((person) => String(person.id) === memberIdInput.value.trim()) || null;
       cart = [];
 
       if (!selectedMember) {
@@ -940,7 +940,7 @@
 
       const selectedMemberId = selectedMember.id;
       roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
-      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMemberId)) || null;
+      selectedMember = roster.find((person) => String(person.id) === String(selectedMemberId)) || null;
       if (!selectedMember) {
         cart = [];
         storeContent.hidden = true;
@@ -965,7 +965,7 @@
       );
 
       const nextRoster = roster.map((person) =>
-        Number(person.id) === Number(selectedMemberId)
+        String(person.id) === String(selectedMemberId)
           ? {
             ...person,
             points: points - total,
@@ -978,7 +978,7 @@
       );
       localStorage.setItem("avramiRoster", JSON.stringify(nextRoster));
       roster = nextRoster;
-      selectedMember = roster.find((person) => Number(person.id) === Number(selectedMemberId));
+      selectedMember = roster.find((person) => String(person.id) === String(selectedMemberId));
       cart = [];
       renderStore();
       showStoreStatus(`Purchase confirmed: ${itemCount} item${itemCount === 1 ? "" : "s"} for ${total} points.`);

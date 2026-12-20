@@ -53,7 +53,7 @@
     for (const input of idInputs) {
       input.setCustomValidity("");
       const id = input.value.trim();
-      if (!/^[0-9]{7}$/.test(id) || Number(id) < 1000000) {
+      if (!/^[0-9]{7}$/.test(id)) {
         input.setCustomValidity("Enter a seven-digit member ID.");
         input.reportValidity();
         return;
@@ -82,7 +82,7 @@
 
     nameInputs.forEach((input, index) => {
       state.roster[index].name = input.value.trim();
-      state.roster[index].id = Number(idInputs[index].value.trim());
+      state.roster[index].id = idInputs[index].value.trim();
     });
     state.saveRoster();
     manageStatus.textContent = "Changes saved.";

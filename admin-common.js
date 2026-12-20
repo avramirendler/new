@@ -28,23 +28,27 @@
     { name: "Schur, Yisroel", points: 0 },
     { name: "Tchiprout, Yair Yosef", points: 0 }
   ];
+  const avramiMemberId = "0240341";
 
   function generateMemberId(usedIds = new Set()) {
     let id;
     do {
-      id = 1000000 + window.crypto.getRandomValues(new Uint32Array(1))[0] % 9000000;
+      id = String(1000000 + window.crypto.getRandomValues(new Uint32Array(1))[0] % 9000000);
     } while (usedIds.has(id));
     usedIds.add(id);
     return id;
   }
 
   function createDefaultRoster() {
-    const usedIds = new Set();
-    return defaultRoster.map((person) => ({
-      ...person,
-      id: generateMemberId(usedIds),
-      purchases: []
-    }));
+    const usedIds = new Set([avramiMemberId]);
+    return defaultRoster.map((person) => {
+      const isAvrami = person.name === "Rendler, Avrami";
+      return {
+        ...person,
+        id: isAvrami ? avramiMemberId : generateMemberId(usedIds),
+        purchases: []
+      };
+    });
   }
 
   function loadRoster() {
@@ -55,17 +59,16 @@
       }
 
       const migratingLegacyRoster = saved.some((person) => "address" in person);
-      const usedIds = new Set();
+      const usedIds = new Set([avramiMemberId]);
       return saved.map((person) => {
-        const existingId = Number(person.id);
-        const hasSevenDigitId =
-          Number.isSafeInteger(existingId) &&
-          existingId >= 1000000 &&
-          existingId <= 9999999 &&
-          String(person.id).length === 7;
-        const id = migratingLegacyRoster || !hasSevenDigitId || usedIds.has(existingId)
-          ? generateMemberId(usedIds)
-          : existingId;
+        const isAvrami = person.name === "Rendler, Avrami";
+        const existingId = String(person.id);
+        const hasSevenDigitId = /^[0-9]{7}$/.test(existingId);
+        const id = isAvrami
+          ? avramiMemberId
+          : migratingLegacyRoster || !hasSevenDigitId || usedIds.has(existingId)
+            ? generateMemberId(usedIds)
+            : existingId;
         usedIds.add(id);
         return {
           id,
@@ -177,6 +180,7 @@
 
     state.grantDailyPoints();
     state.saveRoster();
+    state.savePendingTicks();
 
     const scheduleDailyPointGrant = () => {
       const now = new Date();
