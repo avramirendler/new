@@ -32,7 +32,7 @@
   function generateMemberId(usedIds = new Set()) {
     let id;
     do {
-      id = 100000 + window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000;
+      id = 1000000 + window.crypto.getRandomValues(new Uint32Array(1))[0] % 9000000;
     } while (usedIds.has(id));
     usedIds.add(id);
     return id;
@@ -57,9 +57,15 @@
       const migratingLegacyRoster = saved.some((person) => "address" in person);
       const usedIds = new Set();
       return saved.map((person) => {
-        const id = migratingLegacyRoster || usedIds.has(person.id)
+        const existingId = Number(person.id);
+        const hasSevenDigitId =
+          Number.isSafeInteger(existingId) &&
+          existingId >= 1000000 &&
+          existingId <= 9999999 &&
+          String(person.id).length === 7;
+        const id = migratingLegacyRoster || !hasSevenDigitId || usedIds.has(existingId)
           ? generateMemberId(usedIds)
-          : person.id;
+          : existingId;
         usedIds.add(id);
         return {
           id,
@@ -86,15 +92,34 @@
     }
   }
 
-  function loadPendingTicks() {
+  function loadPendingTicks(roster) {
     try {
       const saved = JSON.parse(localStorage.getItem("avramiPendingLessonTicks") || "{}");
       if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
 
-      return Object.fromEntries(Object.entries(saved).map(([id, count]) => [
-        id,
-        Number.isSafeInteger(count) && count >= 0 ? count : 0
-      ]));
+      let savedRoster = [];
+      try {
+        savedRoster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
+      } catch {
+        savedRoster = [];
+      }
+
+      const idMap = new Map();
+      if (Array.isArray(savedRoster)) {
+        savedRoster.forEach((person, index) => {
+          if (person && roster[index]) {
+            idMap.set(String(person.id), String(roster[index].id));
+          }
+        });
+      }
+
+      const remapped = {};
+      Object.entries(saved).forEach(([id, count]) => {
+        const nextId = idMap.get(id) || id;
+        const countValue = Number.isSafeInteger(count) && count >= 0 ? count : 0;
+        remapped[nextId] = (remapped[nextId] || 0) + countValue;
+      });
+      return remapped;
     } catch {
       return {};
     }
@@ -109,9 +134,10 @@
   }
 
   function createState() {
+    const roster = loadRoster();
     const state = {
-      roster: loadRoster(),
-      pendingTicks: loadPendingTicks(),
+      roster,
+      pendingTicks: loadPendingTicks(roster),
       saveRoster() {
         localStorage.setItem("avramiRoster", JSON.stringify(this.roster));
       },

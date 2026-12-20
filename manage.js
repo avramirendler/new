@@ -26,7 +26,7 @@
       idInput.type = "text";
       idInput.className = "participant-id-editor";
       idInput.inputMode = "numeric";
-      idInput.maxLength = 6;
+      idInput.maxLength = 7;
       idInput.required = true;
       idInput.value = String(person.id);
       idInput.dataset.memberId = String(person.id);
@@ -53,8 +53,8 @@
     for (const input of idInputs) {
       input.setCustomValidity("");
       const id = input.value.trim();
-      if (!/^[0-9]{6}$/.test(id)) {
-        input.setCustomValidity("Enter a six-digit member ID.");
+      if (!/^[0-9]{7}$/.test(id) || Number(id) < 1000000) {
+        input.setCustomValidity("Enter a seven-digit member ID.");
         input.reportValidity();
         return;
       }

@@ -633,8 +633,8 @@
 
     <section class="lookup-panel" aria-label="Find a member">
       <form id="store-form">
-        <label for="member-id">Enter a six-digit member ID</label>
-        <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{6}" placeholder="Type a member ID…" required>
+        <label for="member-id">Enter a seven-digit member ID</label>
+        <input id="member-id" type="text" inputmode="numeric" pattern="[0-9]{7}" maxlength="7" placeholder="Type a member ID…" required>
         <button type="submit">Find member</button>
       </form>
       <p id="store-status" role="status" aria-live="polite" hidden></p>
