@@ -29,6 +29,7 @@
     { name: "Tchiprout, Yair Yosef", points: 0 }
   ];
   const avramiMemberId = "0240341";
+  const memberIdMigrationKey = "avramiMemberIdMigrationV1";
 
   function generateMemberId(usedIds = new Set()) {
     let id;
@@ -59,14 +60,24 @@
       }
 
       const migratingLegacyRoster = saved.some((person) => "address" in person);
-      const usedIds = new Set([avramiMemberId]);
+      const assignAvramiId = localStorage.getItem(memberIdMigrationKey) !== "true";
+      const savedAvrami = saved.find((person) => person.name === "Rendler, Avrami");
+      const savedAvramiId = savedAvrami ? String(savedAvrami.id) : "";
+      const targetAvramiId = assignAvramiId
+        ? avramiMemberId
+        : /^[0-9]{7}$/.test(savedAvramiId)
+          ? savedAvramiId
+          : null;
+      const usedIds = targetAvramiId ? new Set([targetAvramiId]) : new Set();
       return saved.map((person) => {
         const isAvrami = person.name === "Rendler, Avrami";
         const existingId = String(person.id);
         const hasSevenDigitId = /^[0-9]{7}$/.test(existingId);
-        const id = isAvrami
+        const id = isAvrami && assignAvramiId
           ? avramiMemberId
-          : migratingLegacyRoster || !hasSevenDigitId || usedIds.has(existingId)
+          : migratingLegacyRoster ||
+              !hasSevenDigitId ||
+              (usedIds.has(existingId) && !(isAvrami && existingId === targetAvramiId))
             ? generateMemberId(usedIds)
             : existingId;
         usedIds.add(id);
@@ -143,6 +154,7 @@
       pendingTicks: loadPendingTicks(roster),
       saveRoster() {
         localStorage.setItem("avramiRoster", JSON.stringify(this.roster));
+        localStorage.setItem(memberIdMigrationKey, "true");
       },
       savePendingTicks() {
         localStorage.setItem("avramiPendingLessonTicks", JSON.stringify(this.pendingTicks));
