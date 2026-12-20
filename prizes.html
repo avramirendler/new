@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edit Store Prizes | Avrami</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="site-menu.css">
+  <script src="admin-common.js?v=prizes-20261220"></script>
+</head>
+<body>
+  <aside id="site-menu" class="site-menu" aria-label="Site menu">
+    <button id="site-menu-toggle" class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-page-links">Menu</button>
+    <nav id="site-page-links" aria-label="All pages">
+      <p class="site-menu-heading">All pages</p>
+      <a href="index.html">Admin Home</a>
+      <a href="dashboard.html">Points Dashboard</a>
+      <a href="manage.html">Manage Members</a>
+      <a href="keepers.html">Keepers</a>
+      <a href="prizes.html">Edit Prizes</a>
+      <a href="class-chart.html">Class Chart</a>
+      <a href="balance.html">Check Your Balance</a>
+      <a href="store.html?v=prizes-20261220">Class Store</a>
+    </nav>
+    <button class="site-menu-logout" type="button" data-logout>Log out</button>
+  </aside>
+  <main class="dashboard-open">
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+    <section class="dashboard active" aria-labelledby="prizes-heading">
+      <h2 id="prizes-heading">Edit store prizes</h2>
+      <p class="intro">Change prize names, descriptions, and point costs, or add and remove prizes.</p>
+      <form id="prizes-form">
+        <div class="roster-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Prize</th>
+                <th scope="col">Description</th>
+                <th scope="col">Cost (points)</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="prizes-list"></tbody>
+          </table>
+        </div>
+        <div class="dashboard-actions">
+          <button id="add-prize" type="button">Add prize</button>
+          <button id="save-prizes" type="submit">Save prizes</button>
+          <a class="button-link" href="index.html">Cancel</a>
+        </div>
+        <p id="prizes-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <script src="store-prizes.js?v=prizes-20261220"></script>
+  <script src="prizes.js?v=prizes-20261220"></script>
+  <script src="site-menu.js"></script>
+</body>
+</html>

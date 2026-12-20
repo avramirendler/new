@@ -613,6 +613,11 @@
       background: var(--accent);
     }
 
+    #prizes-status.is-error {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     @media (max-width: 760px) {
       .seat-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));

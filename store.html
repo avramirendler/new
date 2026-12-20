@@ -717,14 +717,17 @@
     </form>
   </dialog>
 
+  <script src="store-prizes.js?v=prizes-20261220"></script>
   <script>
     const adminPassword = "5458";
     const signedInSessionKey = "avramiSignedIn";
-    const rewards = [
-      { name: "Choose the class warm-up", description: "Pick the next class warm-up activity.", cost: 10 },
-      { name: "Pick a class game", description: "Choose a game for a class break.", cost: 20 },
-      { name: "Choose your seat for a day", description: "Pick your seat for one school day.", cost: 30 }
-    ];
+    let rewards = [];
+    let prizeCatalogError = "";
+    try {
+      rewards = window.AvramiStorePrizes.load();
+    } catch (error) {
+      prizeCatalogError = `Unable to load store prizes: ${error.message}`;
+    }
     const goHomeButton = document.querySelector("#go-home");
     const homePasswordDialog = document.querySelector("#home-password-dialog");
     const homePasswordForm = document.querySelector("#home-password-form");
@@ -795,8 +798,15 @@
       storeStatus.hidden = !message;
     }
 
+    if (prizeCatalogError) showStoreStatus(prizeCatalogError, true);
+
     storeForm.addEventListener("submit", (event) => {
       event.preventDefault();
+      if (prizeCatalogError) {
+        showStoreStatus(prizeCatalogError, true);
+        return;
+      }
+
       roster = JSON.parse(localStorage.getItem("avramiRoster") || "[]");
       selectedMember = roster.find((person) => String(person.id) === memberIdInput.value.trim()) || null;
       cart = [];
@@ -849,6 +859,12 @@
         card.append(title, description, cost, addButton);
         rewardGrid.append(card);
       });
+
+      if (rewards.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.textContent = "No prizes are available right now.";
+        rewardGrid.append(emptyMessage);
+      }
     }
 
     function getCartTotal() {

@@ -32,4 +32,5 @@ in the admin dashboard's member details. Phone numbers and addresses are not col
 
 Use the Keepers page in the admin menu to select members who should see an Open Class Store option after
 checking their balance. The store identifies the keeper who opened it. Keeper selections are stored with
-the roster in the current browser.
+the roster in the current browser. Use Edit Prizes in the admin menu to change the store catalog; custom
+prizes are stored in the current browser.
