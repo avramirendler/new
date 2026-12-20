@@ -1,8 +1,9 @@
 (() => {
-  const { state } = window.AvramiAdmin;
+  const { state, gradeSubjects, gradeTerms } = window.AvramiAdmin;
   if (!state) return;
 
   const classChartBody = document.querySelector("#class-chart-body");
+  const gradeTermSelect = document.querySelector("#grade-term");
   const classroomView = document.querySelector("#classroom-view");
   const lessonReview = document.querySelector("#lesson-review");
   const lessonReviewBody = document.querySelector("#lesson-review-body");
@@ -10,12 +11,18 @@
   const confirmFinishLessonButton = document.querySelector("#confirm-finish-lesson");
   const finishLessonButton = document.querySelector("#finish-lesson");
   const backToClassroomButton = document.querySelector("#back-to-classroom");
+  const gradeEditorDialog = document.querySelector("#grade-editor-dialog");
+  const gradeEditorForm = document.querySelector("#grade-editor-form");
+  const gradeEditorHeading = document.querySelector("#grade-editor-heading");
+  const gradeEditorFields = document.querySelector("#grade-editor-fields");
+  let activeGradeMemberId = null;
 
   function renderClassChart() {
     classChartBody.replaceChildren();
 
     state.roster.forEach((person, index) => {
       const count = state.pendingTicks[person.id] || 0;
+      const currentGrades = person.grades?.[gradeTermSelect.value] || {};
       const desk = document.createElement("article");
       desk.className = "student-desk";
       desk.setAttribute("role", "listitem");
@@ -32,16 +39,102 @@
       tickSummary.className = "pending-ticks";
       tickSummary.textContent = `${count} ${count === 1 ? "tick" : "ticks"} this lesson`;
 
+      const gradesEntered = gradeSubjects.filter((subject) =>
+        Number.isFinite(currentGrades[subject])
+      ).length;
+      const gradeSummary = document.createElement("p");
+      gradeSummary.className = "grade-summary";
+      gradeSummary.textContent = `${gradeTermSelect.value}: ${gradesEntered}/${gradeSubjects.length} grades`;
+
       const tickActions = document.createElement("div");
       tickActions.className = "desk-tick-actions";
       tickActions.append(
         createTickButton(person, count),
-        createUndoTickButton(person, count)
+        createUndoTickButton(person, count),
+        createGradeButton(person)
       );
-      desk.append(seatNumber, name, tickSummary, tickActions);
+      desk.append(seatNumber, name, tickSummary, gradeSummary, tickActions);
       classChartBody.append(desk);
     });
   }
+
+  function createGradeButton(person) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "grade-button";
+    button.textContent = "Enter / edit grades";
+    button.setAttribute("aria-label", `Enter or edit grades for ${person.name}`);
+    button.addEventListener("click", () => openGradeEditor(person));
+    return button;
+  }
+
+  function openGradeEditor(person) {
+    activeGradeMemberId = person.id;
+    const term = gradeTermSelect.value;
+    const currentGrades = person.grades?.[term] || {};
+    gradeEditorHeading.textContent = `${person.name} - ${term}`;
+    gradeEditorFields.replaceChildren();
+
+    gradeSubjects.forEach((subject) => {
+      const label = document.createElement("label");
+      label.textContent = `${subject} (%)`;
+      const input = document.createElement("input");
+      input.type = "number";
+      input.min = "0";
+      input.max = "100";
+      input.step = "any";
+      input.value = currentGrades[subject] ?? "";
+      input.dataset.subject = subject;
+      input.setAttribute("aria-label", `${subject} grade for ${person.name}, ${term}`);
+      input.addEventListener("input", () => input.setCustomValidity(""));
+      label.append(input);
+      gradeEditorFields.append(label);
+    });
+
+    gradeEditorDialog.showModal();
+    gradeEditorFields.querySelector("input")?.focus();
+  }
+
+  gradeEditorForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const member = state.roster.find((person) => person.id === activeGradeMemberId);
+    if (!member) return;
+
+    const grades = {};
+    for (const input of gradeEditorFields.querySelectorAll("input")) {
+      input.setCustomValidity("");
+      if (!input.value.trim()) {
+        grades[input.dataset.subject] = null;
+        continue;
+      }
+
+      const grade = Number(input.value);
+      if (!Number.isFinite(grade) || grade < 0 || grade > 100) {
+        input.setCustomValidity("Enter a grade from 0 to 100.");
+        input.reportValidity();
+        return;
+      }
+      grades[input.dataset.subject] = grade;
+    }
+
+    member.grades[gradeTermSelect.value] = grades;
+    state.saveRoster();
+    gradeEditorDialog.close();
+    renderClassChart();
+  });
+
+  document.querySelector("#cancel-grade-edit").addEventListener("click", () => {
+    gradeEditorDialog.close();
+  });
+
+  gradeTerms.forEach((term) => {
+    const option = document.createElement("option");
+    option.value = term;
+    option.textContent = term;
+    gradeTermSelect.append(option);
+  });
+  gradeTermSelect.value = gradeTerms[0];
+  gradeTermSelect.addEventListener("change", renderClassChart);
 
   function createTickButton(person, count) {
     const tickButton = document.createElement("button");

@@ -28,8 +28,43 @@
     { name: "Schur, Yisroel", points: 0 },
     { name: "Tchiprout, Yair Yosef", points: 0 }
   ];
+  const gradeSubjects = ["Math", "Science", "Grammar", "Reading"];
+  const gradeTerms = ["Term 1", "Term 2", "Term 3", "Term 4"];
   const avramiMemberId = "0240341";
   const memberIdMigrationKey = "avramiMemberIdMigrationV1";
+
+  function createEmptyGrades() {
+    return Object.fromEntries(gradeTerms.map((term) => [
+      term,
+      Object.fromEntries(gradeSubjects.map((subject) => [subject, null]))
+    ]));
+  }
+
+  function normalizeGrades(grades) {
+    const savedGrades = grades && typeof grades === "object" && !Array.isArray(grades)
+      ? grades
+      : {};
+    return Object.fromEntries(gradeTerms.map((term) => {
+      const savedTerm = savedGrades[term] && typeof savedGrades[term] === "object"
+        ? savedGrades[term]
+        : {};
+      return [
+        term,
+        Object.fromEntries(gradeSubjects.map((subject) => {
+          const value = savedTerm[subject];
+          const hasGrade = typeof value === "number" ||
+            (typeof value === "string" && value.trim() !== "");
+          const grade = hasGrade ? Number(value) : Number.NaN;
+          return [
+            subject,
+            Number.isFinite(grade) && grade >= 0 && grade <= 100
+              ? grade
+              : null
+          ];
+        }))
+      ];
+    }));
+  }
 
   function generateMemberId(usedIds = new Set()) {
     let id;
@@ -48,6 +83,7 @@
         ...person,
         id: isAvrami ? avramiMemberId : generateMemberId(usedIds),
         isKeeper: false,
+        grades: createEmptyGrades(),
         purchases: []
       };
     });
@@ -87,6 +123,7 @@
           name: person.name,
           points: Math.max(0, Number(person.points) || 0),
           isKeeper: person.isKeeper === true,
+          grades: normalizeGrades(person.grades),
           purchases: Array.isArray(person.purchases)
             ? person.purchases
               .filter((purchase) =>
@@ -211,6 +248,8 @@
 
   window.AvramiAdmin = {
     isSignedIn,
-    state: isSignedIn ? createState() : null
+    state: isSignedIn ? createState() : null,
+    gradeSubjects,
+    gradeTerms
   };
 })();

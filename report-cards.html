@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Report Cards | Avrami</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="site-menu.css">
+  <script src="admin-common.js?v=report-cards-20261220"></script>
+</head>
+<body class="report-cards-page">
+  <aside id="site-menu" class="site-menu" aria-label="Site menu">
+    <button id="site-menu-toggle" class="site-menu-toggle" type="button" aria-expanded="false" aria-controls="site-page-links">Menu</button>
+    <nav id="site-page-links" aria-label="All pages">
+      <p class="site-menu-heading">All pages</p>
+      <a href="index.html">Admin Home</a>
+      <a href="dashboard.html">Points Dashboard</a>
+      <a href="manage.html">Manage Members</a>
+      <a href="keepers.html">Keepers</a>
+      <a href="prizes.html">Edit Prizes</a>
+      <a href="report-cards.html">Report Cards</a>
+      <a href="class-chart.html">Class Chart</a>
+      <a href="balance.html">Check Your Balance</a>
+      <a href="store.html?v=prizes-20261220">Class Store</a>
+    </nav>
+    <button class="site-menu-logout" type="button" data-logout>Log out</button>
+  </aside>
+  <main class="dashboard-open report-cards-main">
+    <header class="masthead">
+      <p class="edition">Points Management</p>
+      <h1>Avrami</h1>
+    </header>
+    <section aria-labelledby="report-cards-heading">
+      <h2 id="report-cards-heading">Report cards</h2>
+      <div class="report-card-controls">
+        <label for="report-card-student">Student
+          <select id="report-card-student"></select>
+        </label>
+        <button id="print-report-card" class="small-button" type="button">Print / Save as PDF</button>
+      </div>
+      <article id="report-card-paper" class="report-card-paper" aria-labelledby="report-card-student-name">
+        <p class="edition">Report Card</p>
+        <h3 id="report-card-student-name"></h3>
+        <p id="report-card-member-id" class="report-card-member-id"></p>
+        <div class="roster-wrap">
+          <table>
+            <thead>
+              <tr id="report-card-head">
+                <th scope="col">Subject</th>
+              </tr>
+            </thead>
+            <tbody id="report-card-body"></tbody>
+          </table>
+        </div>
+        <p id="report-card-status" role="status" aria-live="polite"></p>
+      </article>
+    </section>
+  </main>
+  <script src="report-cards.js?v=report-cards-20261220"></script>
+  <script src="site-menu.js"></script>
+</body>
+</html>

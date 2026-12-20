@@ -25,6 +25,10 @@ the lesson, then review the pending ticks with Finish lesson before confirming
 the deductions. Pending ticks and balances are saved in the current browser.
 Open the chart from the Class Chart link on Home. Manage is for editing student
 names and IDs; it does not change desk positions.
+The Class Chart also lets you enter percentage grades for Math, Science, Grammar,
+and Reading across four terms. The Report Cards page shows all terms for a selected
+student and supports printing or saving as a PDF. Grades are stored with the roster
+in the current browser.
 
 Entering 5458 on the balance page opens the Class Store. Members can add rewards to a cart and confirm
 the purchase; points are deducted and purchase history is saved per member in that browser. History appears
